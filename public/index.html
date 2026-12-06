@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#070e1a"/>
+  <meta name="description" content="VELOR Cosmetics — مستحضرات تجميل وعناية بالبشرة والشعر وعطور فاخرة."/>
+  <title>VELOR | Cosmetics &amp; Luxury Care</title>
+  <link rel="icon" href="assets/velor-logo.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="VELOR Home">
+      <svg class="velor-v-mark" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="velorGoldGrad" x1="0" y1="0" x2="64" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f3d393"/>
+            <stop offset="50%" stop-color="#d8a856"/>
+            <stop offset="100%" stop-color="#a8792a"/>
+          </linearGradient>
+        </defs>
+        <path d="M4 6L32 48L60 6H47L32 29L17 6H4Z" fill="url(#velorGoldGrad)"/>
+        <path d="M22 6L32 21L42 6H34L32 10L30 6H22Z" fill="url(#velorGoldGrad)"/>
+      </svg>
+      <span class="brand-wordmark">VELOR</span>
+    </a>
+
+    <nav id="mainNav">
+      <a href="#home" class="active">الرئيسية</a>
+      <a href="#featured">المتجر</a>
+      <a href="#story">قصتنا</a>
+      <a href="#collections">المجموعات</a>
+      <a href="#newsletter">العروض</a>
+      <a href="#footer">تواصل معنا</a>
+    </nav>
+
+    <div class="top-actions">
+      <div class="search-pill">
+        <input type="search" id="searchInput" placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+      </div>
+
+      <a class="action-icon" href="#admin" title="لوحة التحكم" aria-label="Admin">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/>
+        </svg>
+      </a>
+
+      <button class="action-icon" id="wishlistOpen" type="button" title="المفضلة" aria-label="المفضلة">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 21s-7-4.6-9.2-8.6C1 9.1 3 5.5 6.6 5.5c2 0 3.5 1.1 5.4 3 1.9-1.9 3.4-3 5.4-3 3.6 0 5.6 3.6 3.8 6.9C19 16.4 12 21 12 21z"/>
+        </svg>
+        <i class="badge-pill" id="wishCount">0</i>
+      </button>
+
+      <button class="action-icon" id="cartOpen" type="button" title="حقيبة التسوق" aria-label="حقيبة التسوق">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+          <path d="M2 3h3l2.4 11.2a2 2 0 002 1.6h8.8a2 2 0 001.9-1.4L22 7H6"/>
+        </svg>
+        <i class="badge-pill" id="cartCount">0</i>
+      </button>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="القائمة">☰</button>
+    </div>
+  </header>
+
+  <main id="storeView">
+    <!-- Full-Bleed Luxury Hero Banner -->
+    <section class="hero" id="home">
+      <button class="hero-arrow prev" id="heroPrev" type="button" aria-label="السابق">‹</button>
+      <button class="hero-arrow next" id="heroNext" type="button" aria-label="التالي">›</button>
+
+      <div class="hero-grid-container">
+        <!-- Right Side: Luxury Brand Card -->
+        <div class="hero-side-visual hero-visual-right" aria-hidden="true">
+          <div class="hero-editorial-frame">
+            <img src="assets/velor-logo.svg" alt="" class="hero-watermark-logo">
+            <div class="editorial-badge">
+              <span>DERMATOLOGICALLY TESTED</span>
+              <b>PURE RADIANCE • 2026</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Iconic V Emblem + VELOR Wordmark + Tagline + Pill Button -->
+        <div class="hero-center-copy">
+          <svg class="hero-v-emblem" viewBox="0 0 96 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 8L48 70L90 8H71L48 42L25 8H6Z" fill="url(#velorGoldGrad)"/>
+            <path d="M33 8L48 30L63 8H51L48 13L45 8H33Z" fill="url(#velorGoldGrad)"/>
+          </svg>
+          <h1 class="hero-wordmark" id="heroMainTitle">VELOR</h1>
+          <div class="hero-sub-divider">
+            <span></span>
+            <p class="eyebrow" id="heroEyebrow">COSMETICS &amp; LUXURY CARE</p>
+            <span></span>
+          </div>
+          <p class="hero-tagline" id="heroDesc">إشراقة أرقى. ثقة أقوى. تركيبات تجميلية وعناية متكاملة صُممت لجمالك.</p>
+          <div class="hero-cta-wrap">
+            <a class="btn-pill-gold" id="heroBtn" href="#featured">تسوق الآن <span>←</span></a>
+          </div>
+        </div>
+
+        <!-- Left Side: Realistic Luxury Cosmetics Lineup -->
+        <div class="hero-side-visual hero-visual-left" aria-hidden="true">
+          <div class="pedestal-rock"></div>
+          <div class="bottles-lineup">
+            <div class="cos-item cos-tube">
+              <div class="cos-tube-body">
+                <span class="mini-v">V</span>
+                <b>VELOR</b>
+                <small>FACE CLEANSER</small>
+              </div>
+              <div class="cos-tube-cap"></div>
+            </div>
+            <div class="cos-item cos-serum">
+              <div class="cos-dropper-tip"></div>
+              <div class="cos-dropper-collar"></div>
+              <div class="cos-serum-glass">
+                <span class="mini-v">V</span>
+                <b>VELOR</b>
+                <small>GLOW SERUM</small>
+              </div>
+            </div>
+            <div class="cos-item cos-jar">
+              <div class="cos-jar-lid"></div>
+              <div class="cos-jar-body">
+                <span class="mini-v">V</span>
+                <b>VELOR</b>
+                <small>HYDRA CREAM</small>
+              </div>
+            </div>
+            <div class="cos-item cos-mist">
+              <div class="cos-mist-cap"></div>
+              <div class="cos-mist-body">
+                <span class="mini-v">V</span>
+                <b>VELOR</b>
+                <small>BODY MIST</small>
+              </div>
+            </div>
+            <div class="cos-item cos-perfume">
+              <div class="cos-perfume-cap"></div>
+              <div class="cos-perfume-neck"></div>
+              <div class="cos-perfume-glass">
+                <span class="mini-v">V</span>
+                <b>VELOR</b>
+                <small>EAU DE PARFUM</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bottom-bar">
+        <div class="hero-lines" id="heroDots">
+          <button type="button" class="hero-dot active" data-hero-dot="0"></button>
+          <button type="button" class="hero-dot" data-hero-dot="1"></button>
+          <button type="button" class="hero-dot" data-hero-dot="2"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Category Cards Strip -->
+    <section class="categories-wrap">
+      <div class="category-strip" id="categoryStrip"></div>
+    </section>
+
+    <!-- Featured Products Section -->
+    <section class="section-featured" id="featured">
+      <div class="featured-heading-line">
+        <span></span>
+        <h2>المنتجات المميزة <small>FEATURED PRODUCTS</small></h2>
+        <span></span>
+      </div>
+
+      <div class="filters-bar">
+        <div class="filters" id="filters"></div>
+      </div>
+
+      <div class="product-grid-5" id="menuProducts"></div>
+
+      <div class="featured-heading-line collections-heading" id="collections">
+        <span></span>
+        <h2>مجموعات العناية والبوكسات <small>CURATED BEAUTY SETS</small></h2>
+        <span></span>
+      </div>
+      <div class="product-grid-5" id="marketProductsGrid"></div>
+    </section>
+
+    <!-- Our Story & Trust Promises -->
+    <section class="story-section" id="story">
+      <div class="story-visual-box">
+        <div class="story-emblem-lockup">
+          <svg viewBox="0 0 84 68" width="76" height="62" fill="none">
+            <path d="M5 7L42 62L79 7H62L42 37L22 7H5Z" fill="url(#velorGoldGrad)"/>
+            <path d="M29 7L42 26L55 7H45L42 12L39 7H29Z" fill="url(#velorGoldGrad)"/>
+          </svg>
+          <b>VELOR</b>
+          <span>MORE THAN COSMETICS</span>
+        </div>
+      </div>
+
+      <div class="story-copy-box">
+        <h2>قصتنا <span>Our Story</span></h2>
+        <p>VELOR هي أكثر من مجرد علامة لمستحضرات التجميل — إنها تعبير عن الثقة والجمال الطبيعي. نبتكر منتجات عناية بالبشرة والشعر وعطور فاخرة مصممة خصيصاً لمن يقدّر الجودة، الأناقة، والنتائج الفعّالة.</p>
+        <a href="#featured" class="btn-pill-outline">اكتشف المزيد <span>←</span></a>
+      </div>
+
+      <div class="story-divider"></div>
+
+      <div class="trust-badges-grid">
+        <div class="trust-item">
+          <div class="trust-circle">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M2 9h20M12 21L8 9l4-6 4 6-4 12z"/>
+            </svg>
+          </div>
+          <b>جودة فاخرة</b>
+        </div>
+        <div class="trust-item">
+          <div class="trust-circle">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="1" y="4" width="15" height="12" rx="2"/><path d="M16 8h4l3 4v4h-7V8z"/><circle cx="6" cy="18" r="2"/><circle cx="19" cy="18" r="2"/>
+            </svg>
+          </div>
+          <b>شحن سريع</b>
+        </div>
+        <div class="trust-item">
+          <div class="trust-circle">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M12 2l8 4v6c0 5.5-3.8 10-8 11-4.2-1-8-5.5-8-11V6l8-4z"/><path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <b>دفع آمن</b>
+        </div>
+        <div class="trust-item">
+          <div class="trust-circle">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M4 12a8 8 0 0116 0v5a2 2 0 01-2 2h-2v-6h4M4 12v5a2 2 0 002 2h2v-6H4"/>
+            </svg>
+          </div>
+          <b>دعم 24/7</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter & Social Strip -->
+    <section class="newsletter-strip" id="newsletter">
+      <div class="newsletter-info">
+        <div class="newsletter-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h3>انضم إلى مجتمع VELOR</h3>
+          <p>احصل على عروض حصرية وتنبيهات بأحدث إصدارات مستحضرات التجميل.</p>
+        </div>
+      </div>
+
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" id="newsletterEmail" placeholder="أدخل بريدك الإلكتروني..." required>
+        <button type="submit">اشترك</button>
+      </form>
+
+      <div class="social-follow">
+        <span>تابعنا</span>
+        <div class="social-icons">
+          <a href="#newsletter" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          </a>
+          <a href="#newsletter" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+          </a>
+          <a href="#newsletter" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31.4 31.4 0 000 12a31.4 31.4 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1A31.4 31.4 0 0024 12a31.4 31.4 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          </a>
+          <a href="#newsletter" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Control Center View (#admin) -->
+  <section id="adminView" class="admin-view hidden">
+    <div class="admin-login" id="adminLogin">
+      <img src="assets/velor-logo.svg" alt="VELOR Admin">
+      <p class="eyebrow">CONTROL CENTER</p>
+      <h1>Admin <em>Login</em></h1>
+      <p>سجّل الدخول لإدارة المنتجات والأقسام والطلبات.</p>
+      <form id="loginForm">
+        <label>البريد الإلكتروني<input type="email" id="adminEmail" required placeholder="admin@velor.com"></label>
+        <label>كلمة المرور<input type="password" id="adminPassword" required placeholder="••••••••"></label>
+        <button class="btn gold full">تسجيل الدخول</button>
+        <p class="form-error" id="loginError"></p>
+      </form>
+      <a href="#home" class="text-link">← العودة للمتجر</a>
+    </div>
+
+    <div class="dashboard hidden" id="dashboard">
+      <aside class="admin-side">
+        <img src="assets/velor-logo.svg" alt="VELOR">
+        <b>VELOR</b>
+        <small>COSMETICS ADMIN</small>
+        <button class="side-tab active" data-tab="overview">▦ نظرة عامة</button>
+        <button class="side-tab" data-tab="products">💄 المنتجات</button>
+        <button class="side-tab" data-tab="orders">🧾 الطلبات</button>
+        <button class="side-tab" data-tab="settings">⚙ الإعدادات</button>
+        <button class="side-tab" data-tab="content">✎ محتوى الموقع</button>
+        <button id="logoutBtn" class="logout">تسجيل الخروج ↗</button>
+      </aside>
+
+      <div class="admin-main">
+        <div class="admin-heading">
+          <div>
+            <p class="eyebrow">WELCOME BACK</p>
+            <h1>لوحة <em>التحكم</em></h1>
+          </div>
+          <a href="#home" class="text-link">عرض المتجر ↗</a>
+        </div>
+
+        <div id="tab-overview" class="admin-tab">
+          <div class="stats">
+            <div><small>إجمالي الطلبات</small><strong id="statOrders">0</strong></div>
+            <div><small>إجمالي المبيعات</small><strong id="statSales">0 EGP</strong></div>
+            <div><small>عدد المنتجات</small><strong id="statProducts">0</strong></div>
+          </div>
+          <div class="admin-panel">
+            <h3>أحدث الطلبات</h3>
+            <div id="recentOrders"></div>
+          </div>
+        </div>
+
+        <div id="tab-products" class="admin-tab hidden">
+          <div class="panel-title">
+            <h3>إدارة المنتجات</h3>
+            <div class="product-tools">
+              <button class="btn outline" id="importPdfBtn">⇧ استيراد من PDF</button>
+              <button class="btn gold" id="addProductBtn">+ إضافة منتج</button>
+            </div>
+          </div>
+          <div class="admin-panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الخصم</th><th>إجراءات</th></tr>
+                </thead>
+                <tbody id="adminProducts"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-orders" class="admin-tab hidden">
+          <h3>كل الطلبات</h3>
+          <div class="admin-panel" id="allOrders"></div>
+        </div>
+
+        <div id="tab-settings" class="admin-tab hidden">
+          <h3>إعدادات المتجر</h3>
+          <div class="admin-panel settings-panel">
+            <label>رقم واتساب لاستقبال الطلبات<input id="whatsappSetting" placeholder="201xxxxxxxxx"></label>
+            <button class="btn gold" id="saveSettings">حفظ الإعدادات</button>
+            <p class="muted">اكتب الرقم بكود الدولة بدون + أو مسافات، مثال مصر: 2010xxxxxxx</p>
+          </div>
+        </div>
+
+        <div id="tab-content" class="admin-tab hidden">
+          <h3>محتوى الموقع والنصوص</h3>
+          <p class="muted">عدّل النصوص الظاهرة على صفحات المتجر، ثم احفظ لنشرها فورًا.</p>
+          <div class="admin-panel content-panel">
+            <h3>النصوص الثابتة</h3>
+            <div id="staticContentFields" class="content-fields"></div>
+          </div>
+          <div class="admin-panel content-panel">
+            <h3>شرائح الواجهة الرئيسية</h3>
+            <div id="heroContentFields" class="content-fields"></div>
+          </div>
+          <div class="admin-panel content-panel">
+            <h3>الأقسام</h3>
+            <div id="categoryContentFields" class="content-fields"></div>
+          </div>
+          <div class="admin-panel content-panel">
+            <h3>الأزرار ورسائل المتجر</h3>
+            <div id="messageFields" class="content-fields"></div>
+          </div>
+          <button class="btn gold" id="saveContent">حفظ ونشر المحتوى</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="footer">
+    <a class="brand" href="#home">
+      <svg class="velor-v-mark" viewBox="0 0 64 52" fill="none">
+        <path d="M4 6L32 48L60 6H47L32 29L17 6H4Z" fill="url(#velorGoldGrad)"/>
+        <path d="M22 6L32 21L42 6H34L32 10L30 6H22Z" fill="url(#velorGoldGrad)"/>
+      </svg>
+      <span class="brand-wordmark">VELOR</span>
+    </a>
+
+    <div class="footer-links">
+      <a href="#home">الرئيسية</a>
+      <span>|</span>
+      <a href="#featured">المتجر</a>
+      <span>|</span>
+      <a href="#story">قصتنا</a>
+      <span>|</span>
+      <a href="#collections">المجموعات</a>
+      <span>|</span>
+      <a href="#newsletter">تواصل معنا</a>
+    </div>
+
+    <small>© 2026 VELOR. All rights reserved.</small>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-head">
+      <h2>حقيبة <em>التسوق</em></h2>
+      <button id="cartClose">✕</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-foot">
+      <div class="total-line"><span>الإجمالي</span><b id="cartTotal">0 EGP</b></div>
+      <form id="checkoutForm">
+        <input id="customerName" placeholder="الاسم بالكامل" required>
+        <input id="customerPhone" placeholder="رقم الموبايل" required>
+        <input id="customerAddress" placeholder="عنوان التوصيل بالتفصيل" required>
+        <textarea id="orderNotes" placeholder="ملاحظات على الطلب (اختياري)"></textarea>
+        <button class="btn gold full" type="submit">تأكيد الطلب عبر واتساب ↗</button>
+      </form>
+      <p class="muted">سيتم تسجيل الطلب ثم فتح واتساب لإرسال تفاصيله مباشرة.</p>
+    </div>
+  </aside>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal hidden" id="productModal">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose">✕</button>
+      <h2 id="modalTitle">إضافة منتج</h2>
+      <form id="productForm">
+        <input type="hidden" id="productId">
+        <label>اسم المنتج<input id="productName" required placeholder="مثال: VELOR سيروم فيتامين سي"></label>
+        <div class="two-col-inputs">
+          <label>السعر بالجنيه<input id="productPrice" type="number" min="0" required></label>
+          <label>نسبة الخصم % (اختياري)<input id="productDiscount" type="number" min="0" max="90" placeholder="20"></label>
+        </div>
+        <label>القسم
+          <select id="productCategory">
+            <option value="skincare">العناية بالبشرة</option>
+            <option value="makeup">المكياج</option>
+            <option value="haircare">العناية بالشعر</option>
+            <option value="fragrance">العطور</option>
+            <option value="market">المجموعات والبوكسات</option>
+          </select>
+        </label>
+        <label>رمز / Emoji<input id="productEmoji" placeholder="✨"></label>
+        <label>رابط صورة المنتج (اختياري)<input id="productImage" type="url" placeholder="https://..."></label>
+        <label>وصف قصير<input id="productDescription" placeholder="تركيبة مغذية لترطيب وإشراقة البشرة..."></label>
+        <button class="btn gold full">حفظ المنتج</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PDF Import Modal -->
+  <div class="modal hidden" id="pdfImportModal">
+    <div class="modal-card pdf-import-card">
+      <button class="modal-close" id="pdfImportClose">✕</button>
+      <h2>استيراد المنتجات من PDF</h2>
+      <p class="muted">ارفع قائمة الأسعار. راجع الأسماء والأسعار والأقسام قبل الحفظ في المتجر.</p>
+      <label class="pdf-picker">اختيار ملف PDF<input type="file" id="pdfFile" accept="application/pdf"></label>
+      <p id="pdfImportStatus" class="muted">لم يتم اختيار ملف بعد.</p>
+      <div class="table-wrap" id="pdfPreviewWrap" hidden>
+        <table>
+          <thead><tr><th>اسم المنتج</th><th>السعر</th><th>القسم</th><th></th></tr></thead>
+          <tbody id="pdfPreviewRows"></tbody>
+        </table>
+      </div>
+      <div class="pdf-actions">
+        <button class="btn gold" id="savePdfProducts" disabled>حفظ المنتجات في المتجر</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

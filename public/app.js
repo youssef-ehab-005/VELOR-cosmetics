@@ -1,0 +1,768 @@
+import { firebaseConfig, defaultWhatsAppNumber } from './firebase-config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, getIdTokenResult } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, updateDoc, onSnapshot, query, where, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const CATEGORY_CARDS = [
+  { id: 'skincare', title: 'العناية بالبشرة', sub: 'ترطيب وإشراقة نقية', icon: '🧴' },
+  { id: 'makeup', title: 'المكياج', sub: 'لمسة مخملية تدوم', icon: '💄' },
+  { id: 'haircare', title: 'العناية بالشعر', sub: 'نعومة ولمعان صحي', icon: '✨' },
+  { id: 'fragrance', title: 'العطور', sub: 'اترك بصمتك الفاخرة', icon: '🌸' },
+  { id: 'market', title: 'المجموعات', sub: 'بوكسات متكاملة بخصم', icon: '🎁' }
+];
+
+const CATEGORIES = {
+  all: 'الكل',
+  skincare: 'العناية بالبشرة',
+  makeup: 'المكياج',
+  haircare: 'العناية بالشعر',
+  fragrance: 'العطور',
+  market: 'المجموعات والبوكسات'
+};
+
+const HERO_SLIDES = [
+  {
+    eyebrow: 'COSMETICS & LUXURY CARE',
+    title: 'VELOR',
+    desc: 'إشراقة أرقى. ثقة أقوى. تركيبات تجميلية وعناية متكاملة صُممت لجمالك.',
+    cta: 'تسوق الآن',
+    href: '#featured'
+  },
+  {
+    eyebrow: 'PURE RADIANCE COLLECTION',
+    title: 'VELOR',
+    desc: 'سيرومات فيتامين سي والهيالورونيك أسيد لبشرة مشدودة ومشرقة طوال اليوم.',
+    cta: 'اكتشف العناية بالبشرة',
+    href: '#featured'
+  },
+  {
+    eyebrow: 'SIGNATURE EAU DE PARFUM',
+    title: 'VELOR',
+    desc: 'عطور فاخرة بتركيز عالٍ وثبات يدوم لأكثر من 24 ساعة.',
+    cta: 'تصفح العطور',
+    href: '#featured'
+  }
+];
+
+const UI_MESSAGES = {
+  addToCart: 'أضف للسلة', wishlistTitle: 'المفضلة', categoryExplore: 'استكشف',
+  emptyCart: 'حقيبة التسوق فارغة حالياً.', noSearchResults: 'لا توجد منتجات مطابقة لبحثك.',
+  addedToCart: 'تمت إضافة المنتج إلى السلة', removedFromWishlist: 'تمت الإزالة من المفضلة',
+  addedToWishlist: 'تمت الإضافة إلى المفضلة ♥', emptyCheckout: 'السلة فارغة!',
+  orderFailed: 'تعذر تسجيل الطلب. حاول مرة أخرى بعد قليل.', orderComplete: 'تم تسجيل طلبك وتحويلك إلى واتساب', whatsappMissing: 'رقم واتساب المتجر غير مضبوط. تواصل مع المتجر أو أبلغ الإدارة.',
+  newsletterFailed: 'تعذر الاشتراك الآن. حاول مرة أخرى.', newsletterComplete: 'تم اشتراكك في نشرة VELOR بنجاح ✨',
+  productFailed: 'تعذر حفظ المنتج. تأكد من صلاحيات الأدمن.', productSaved: 'تم حفظ المنتج بنجاح',
+  settingsFailed: 'تعذر حفظ الإعدادات. تأكد من صلاحيات الأدمن.', settingsSaved: 'تم حفظ الإعدادات',
+  contentFailed: 'تعذر حفظ المحتوى. تأكد من صلاحيات الأدمن.', contentSaved: 'تم حفظ ونشر المحتوى',
+  productDeleteFailed: 'تعذر حذف المنتج من Firebase', productDeleted: 'تم حذف المنتج',
+  adminRequired: 'سجّل الدخول بحساب أدمن للمتابعة.', adminSetupMissing: 'إعداد Firebase غير مكتمل.',
+  notAnAdmin: 'الحساب لا يملك صلاحية الأدمن.', loginFailed: 'تعذر تسجيل الدخول. تحقق من الحساب وكلمة المرور.',
+  productsFailed: 'تعذر تحميل المنتجات من Firebase', ordersFailed: 'تعذر تحميل الطلبات'
+};
+
+const UI_MESSAGE_LABELS = {
+  addToCart: 'زر إضافة المنتج للسلة', wishlistTitle: 'تسمية زر المفضلة', categoryExplore: 'زر استكشاف القسم',
+  emptyCart: 'رسالة السلة الفارغة', noSearchResults: 'رسالة عدم وجود نتائج بحث',
+  addedToCart: 'رسالة إضافة منتج للسلة', removedFromWishlist: 'رسالة إزالة من المفضلة',
+  addedToWishlist: 'رسالة إضافة للمفضلة', emptyCheckout: 'رسالة تأكيد طلب بسلة فارغة',
+  orderFailed: 'رسالة فشل تسجيل الطلب', orderComplete: 'رسالة نجاح تسجيل الطلب', whatsappMissing: 'رسالة عدم إعداد رقم واتساب',
+  newsletterFailed: 'رسالة فشل الاشتراك', newsletterComplete: 'رسالة نجاح الاشتراك',
+  productFailed: 'رسالة فشل حفظ المنتج', productSaved: 'رسالة نجاح حفظ المنتج',
+  settingsFailed: 'رسالة فشل حفظ الإعدادات', settingsSaved: 'رسالة نجاح حفظ الإعدادات',
+  contentFailed: 'رسالة فشل حفظ المحتوى', contentSaved: 'رسالة نجاح حفظ المحتوى',
+  productDeleteFailed: 'رسالة فشل حذف المنتج', productDeleted: 'رسالة نجاح حذف المنتج',
+  adminRequired: 'رسالة طلب صلاحية الأدمن', adminSetupMissing: 'رسالة نقص إعداد Firebase',
+  notAnAdmin: 'رسالة حساب بلا صلاحية أدمن', loginFailed: 'رسالة فشل تسجيل الدخول',
+  productsFailed: 'رسالة تعذر تحميل المنتجات', ordersFailed: 'رسالة تعذر تحميل الطلبات'
+};
+
+const DEFAULT_PRODUCTS = [
+  { id: 'v1', name: 'VELOR غسول البشرة النقي', category: 'skincare', price: 320, discount: 20, ratingCount: 124, emoji: '🧴', description: 'غسول رغوي لطيف ينقي المسام بعمق دون جفاف.' },
+  { id: 'v2', name: 'VELOR سيروم النضارة الذهبي', category: 'skincare', price: 480, discount: 15, ratingCount: 98, emoji: '💧', description: 'فيتامين سي 15% + حمض الهيالورونيك لإشراقة فورية.' },
+  { id: 'v3', name: 'VELOR كريم الترطيب المخملي', category: 'skincare', price: 390, discount: 0, ratingCount: 72, emoji: '✨', description: 'كريم ليلي ونهاري غني بالسيراميد لتغذية البشرة.' },
+  { id: 'v4', name: 'VELOR سبلاش الجسم الفاخر', category: 'fragrance', price: 290, discount: 0, ratingCount: 67, emoji: '🌿', description: 'انتعاش يدوم طوال اليوم بنفحات الفانيليا والمسك.' },
+  { id: 'v5', name: 'VELOR أو دو بارفان الملكي', category: 'fragrance', price: 790, discount: 25, ratingCount: 210, emoji: '🌸', description: 'عطر شرقي زهري دافئ بتركيز Eau de Parfum.' },
+  { id: 'v6', name: 'VELOR تنت الشفاه والخدود', category: 'makeup', price: 240, discount: 10, ratingCount: 89, emoji: '💄', description: 'لون وردي طبيعي ثابت ومقاوم للتلطخ.' },
+  { id: 'v7', name: 'VELOR سيروم إصلاح الشعر', category: 'haircare', price: 360, discount: 15, ratingCount: 112, emoji: '🫧', description: 'بزيت الأرجان والكيراتين لحماية الشعر من التقصف.' },
+  { id: 'v8', name: 'بوكس الإشراقة المتكامل', category: 'market', price: 1150, discount: 25, ratingCount: 64, emoji: '🎁', description: 'غسول + سيروم فيتامين سي + كريم ترطيب في علبة فاخرة.' },
+  { id: 'v9', name: 'مجموعة العطور الملكية', category: 'market', price: 1350, discount: 20, ratingCount: 51, emoji: '👑', description: 'عطر VELOR الأساسي مع عطر جيب وبودي سبلاش.' },
+  { id: 'v10', name: 'مجموعة العناية بالشعر', category: 'market', price: 890, discount: 15, ratingCount: 47, emoji: '💫', description: 'شامبو خالٍ من السلفات + ماسك مغذي + سيروم.' }
+];
+
+const hasFirebase = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('YOUR_');
+let auth = null;
+let db = null;
+
+if (hasFirebase) {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+}
+
+const state = {
+  products: JSON.parse(localStorage.getItem('velor_luxury_products') || 'null') || DEFAULT_PRODUCTS,
+  orders: JSON.parse(localStorage.getItem('velor_luxury_orders') || '[]'),
+  cart: JSON.parse(localStorage.getItem('velor_luxury_cart') || '[]'),
+  wishlist: JSON.parse(localStorage.getItem('velor_luxury_wish') || '[]'),
+  whatsapp: (localStorage.getItem('velor_luxury_wa') === '201000000000' ? '' : localStorage.getItem('velor_luxury_wa')) || defaultWhatsAppNumber,
+  siteContent: { text: {}, heroes: HERO_SLIDES, categories: CATEGORY_CARDS, categoryLabels: CATEGORIES, messages: UI_MESSAGES, currencyLabel: 'EGP' },
+  isAdmin: false,
+  filter: 'all',
+  search: '',
+  heroIndex: 0
+};
+
+const $ = (s) => document.querySelector(s);
+const money = (n) => `${Number(n || 0).toLocaleString('en-US')} ${state.siteContent.currencyLabel || 'EGP'}`;
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const uiText = (key) => state.siteContent.messages?.[key] || UI_MESSAGES[key] || key;
+let cmsBindings = new Map();
+let stopOrdersListener = null;
+
+function ignoredForCMS(element) {
+  return !element || element.closest([
+    '.admin-view', '#heroEyebrow', '#heroMainTitle', '#heroDesc', '#heroBtn',
+    '#categoryStrip', '#filters', '#menuProducts', '#marketProductsGrid', '#cartItems',
+    '#recentOrders', '#allOrders', '#adminProducts', '#toast', '[data-cms-ignore]'
+  ].join(','));
+}
+
+function discoverCMSFields() {
+  const root = document.body;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue.trim() || ignoredForCMS(node.parentElement)) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+  textNodes.forEach((node, index) => {
+    const parent = node.parentElement;
+    if (parent.matches('[data-cms-key]') || parent.hasAttribute('data-cms-key')) return;
+    const key = `text:${index}`;
+    const span = document.createElement('span');
+    span.dataset.cmsKey = key;
+    span.textContent = node.nodeValue;
+    node.replaceWith(span);
+  });
+
+  cmsBindings = new Map([...document.querySelectorAll('[data-cms-key]')].map((element) => [element.dataset.cmsKey, { type: 'text', element }]));
+  const attrNames = ['placeholder', 'aria-label', 'title', 'alt'];
+  let attrIndex = 0;
+  [...document.body.querySelectorAll('*')].filter((element) => !ignoredForCMS(element)).forEach((element) => {
+    attrNames.forEach((attribute) => {
+      const value = element.getAttribute(attribute);
+      if (!value || element.hasAttribute(`data-cms-${attribute}`)) return;
+      const key = `attr:${attrIndex++}:${attribute}`;
+      element.dataset[`cms${attribute.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('')}`] = key;
+      cmsBindings.set(key, { type: 'attribute', element, attribute });
+    });
+  });
+  cmsBindings.set('meta:pageTitle', { type: 'text', element: document.querySelector('title') });
+  const description = document.querySelector('meta[name="description"]');
+  if (description) cmsBindings.set('meta:description', { type: 'attribute', element: description, attribute: 'content' });
+}
+
+function applyStaticContent() {
+  Object.entries(state.siteContent.text || {}).forEach(([key, value]) => {
+    const binding = cmsBindings.get(key);
+    if (!binding || !binding.element) return;
+    if (binding.type === 'text') binding.element.textContent = value;
+    else binding.element.setAttribute(binding.attribute, value);
+  });
+}
+
+function renderContentEditor() {
+  const currentText = Object.fromEntries([...cmsBindings].filter(([, binding]) => binding.element).map(([key, binding]) => [key, binding.type === 'text' ? binding.element.textContent : binding.element.getAttribute(binding.attribute)]));
+  const copyField = (key, value) => `<label class="content-field"><span>${escapeHtml(String(value).trim().slice(0, 72) || key)}</span><textarea data-copy-key="${escapeHtml(key)}" rows="2">${escapeHtml(state.siteContent.text?.[key] ?? value)}</textarea></label>`;
+  $('#staticContentFields').innerHTML = [...cmsBindings].filter(([key, binding]) => binding.element && currentText[key] != null).map(([key]) => copyField(key, currentText[key] || key)).join('');
+  $('#heroContentFields').innerHTML = (state.siteContent.heroes || HERO_SLIDES).map((slide, index) => `
+    <fieldset class="content-card"><legend>الشريحة ${index + 1}</legend>
+      ${['eyebrow', 'title', 'desc', 'cta', 'href'].map((field) => `<label>${({ eyebrow: 'العنوان الصغير', title: 'العنوان الرئيسي', desc: 'الوصف', cta: 'نص الزر', href: 'رابط الزر' })[field]}<input data-hero="${index}" data-field="${field}" value="${escapeHtml(slide[field] || '')}"></label>`).join('')}
+    </fieldset>`).join('');
+  $('#categoryContentFields').innerHTML = Object.entries(state.siteContent.categoryLabels || CATEGORIES).map(([key, value]) => `<label>اسم فلتر ${escapeHtml(CATEGORIES[key] || key)}<input data-category-label="${escapeHtml(key)}" value="${escapeHtml(value)}"></label>`).join('') +
+    `<label>نص استكشاف القسم<input data-ui-message="categoryExplore" value="${escapeHtml(state.siteContent.messages?.categoryExplore || UI_MESSAGES.categoryExplore)}"></label>` +
+    (state.siteContent.categories || CATEGORY_CARDS).map((category, index) => `
+      <fieldset class="content-card"><legend>بطاقة القسم ${index + 1}</legend>
+        <label>الاسم<input data-category="${index}" data-field="title" value="${escapeHtml(category.title)}"></label>
+        <label>الوصف<input data-category="${index}" data-field="sub" value="${escapeHtml(category.sub)}"></label>
+        <label>الرمز<input data-category="${index}" data-field="icon" value="${escapeHtml(category.icon)}"></label>
+      </fieldset>`).join('');
+  $('#messageFields').innerHTML = Object.entries(UI_MESSAGES).filter(([key]) => key !== 'categoryExplore').map(([key, fallback]) => `<label>${escapeHtml(UI_MESSAGE_LABELS[key] || key)}<input data-ui-message="${key}" value="${escapeHtml(state.siteContent.messages?.[key] || fallback)}"></label>`).join('');
+  $('#messageFields').insertAdjacentHTML('afterbegin', `<label>رمز العملة<input data-currency-label value="${escapeHtml(state.siteContent.currencyLabel || 'EGP')}"></label>`);
+}
+
+function toast(msg) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function saveLocal() {
+  localStorage.setItem('velor_luxury_products', JSON.stringify(state.products));
+  localStorage.setItem('velor_luxury_orders', JSON.stringify(state.orders));
+  localStorage.setItem('velor_luxury_cart', JSON.stringify(state.cart));
+  localStorage.setItem('velor_luxury_wish', JSON.stringify(state.wishlist));
+  localStorage.setItem('velor_luxury_wa', state.whatsapp);
+}
+
+/* HERO SLIDER */
+function renderHeroSlide() {
+  const slide = (state.siteContent.heroes || HERO_SLIDES)[state.heroIndex] || HERO_SLIDES[0];
+  $('#heroEyebrow').textContent = slide.eyebrow;
+  $('#heroMainTitle').textContent = slide.title;
+  $('#heroDesc').textContent = slide.desc;
+  const btn = $('#heroBtn');
+  btn.innerHTML = `${escapeHtml(slide.cta)} <span>←</span>`;
+  btn.href = /^#[\w-]+$/.test(slide.href || '') || /^https?:\/\//i.test(slide.href || '') ? slide.href : '#featured';
+  document.querySelectorAll('.hero-dot').forEach((d, idx) => {
+    d.classList.toggle('active', idx === state.heroIndex);
+  });
+}
+
+/* CATEGORY STRIP & FILTER PILLS */
+function renderCategories() {
+  const categories = state.siteContent.categories || CATEGORY_CARDS;
+  const categoryLabels = state.siteContent.categoryLabels || CATEGORIES;
+  $('#categoryStrip').innerHTML = categories.map((c) => `
+    <div class="cat-card ${state.filter === c.id ? 'active' : ''}" data-cat-pick="${c.id}">
+      <div class="cat-thumb">${c.icon}</div>
+      <div class="cat-info">
+        <h3>${escapeHtml(c.title)}</h3>
+        <p>${escapeHtml(c.sub)}</p>
+        <span class="cat-explore">${escapeHtml(uiText('categoryExplore'))} <span>←</span></span>
+      </div>
+    </div>
+  `).join('');
+
+  $('#filters').innerHTML = Object.entries(categoryLabels).map(([id, label]) => `
+    <button type="button" class="filter-btn ${state.filter === id ? 'active' : ''}" data-filter="${id}">${label}</button>
+  `).join('');
+}
+
+/* PRODUCT CARD TEMPLATE (MATCHING REFERENCE MOCKUP) */
+function productCard(p) {
+  const liked = state.wishlist.includes(p.id);
+  const disc = Number(p.discount || 0);
+  const finalPrice = disc > 0 ? Math.round(p.price * (1 - disc / 100)) : Number(p.price);
+  const reviews = p.ratingCount || 84;
+
+  return `
+    <article class="product-card">
+      ${disc > 0 ? `<span class="discount-pill">-${disc}%</span>` : ''}
+      <button type="button" class="wish-btn ${liked ? 'liked' : ''}" data-wish="${escapeHtml(p.id)}" title="${escapeHtml(uiText('wishlistTitle'))}">${liked ? '♥' : '♡'}</button>
+      <div>
+        <div class="product-visual-stage">
+          ${p.image
+            ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">`
+            : `<div class="product-bottle-mock"><span>${escapeHtml(p.emoji || '✨')}</span><small>VELOR</small></div>`}
+        </div>
+        <h3>${escapeHtml(p.name)}</h3>
+        <p class="product-sub">${escapeHtml(p.description || state.siteContent.categoryLabels?.[p.category] || CATEGORIES[p.category] || 'VELOR Luxury')}</p>
+      </div>
+      <div>
+        <div class="price-row">
+          <span class="price-now">${money(finalPrice)}</span>
+          ${disc > 0 ? `<span class="price-old">${money(p.price)}</span>` : ''}
+        </div>
+        <div class="rating-row">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(${reviews})</span>
+        </div>
+        <button type="button" class="btn-add-gold" data-add="${escapeHtml(p.id)}">${escapeHtml(uiText('addToCart'))}</button>
+      </div>
+    </article>
+  `;
+}
+
+function renderStore() {
+  const q = state.search.trim().toLowerCase();
+  const matches = (p) => !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+
+  const mainItems = state.products.filter((p) => {
+    const isSet = p.category === 'market';
+    if (state.filter === 'all') return !isSet && matches(p);
+    return p.category === state.filter && matches(p);
+  });
+
+  const setItems = state.products.filter((p) => p.category === 'market' && matches(p));
+
+  $('#menuProducts').innerHTML = mainItems.length
+    ? mainItems.map(productCard).join('')
+    : `<p class="muted">${escapeHtml(uiText('noSearchResults'))}</p>`;
+
+  $('#marketProductsGrid').innerHTML = setItems.map(productCard).join('');
+  updateBadges();
+}
+
+function updateBadges() {
+  const totalQty = state.cart.reduce((sum, i) => sum + i.qty, 0);
+  $('#cartCount').textContent = totalQty;
+  $('#wishCount').textContent = state.wishlist.length;
+}
+
+function addToCart(id) {
+  const p = state.products.find((item) => item.id === id);
+  if (!p) return;
+  const disc = Number(p.discount || 0);
+  const unitPrice = disc > 0 ? Math.round(p.price * (1 - disc / 100)) : Number(p.price);
+  const existing = state.cart.find((item) => item.id === id);
+  if (existing) existing.qty += 1;
+  else state.cart.push({ id: p.id, name: p.name, price: unitPrice, qty: 1 });
+  saveLocal();
+  renderCart();
+  updateBadges();
+  toast(`${uiText('addedToCart')}: "${p.name}"`);
+}
+
+function toggleWish(id) {
+  const idx = state.wishlist.indexOf(id);
+  if (idx >= 0) {
+    state.wishlist.splice(idx, 1);
+    toast(uiText('removedFromWishlist'));
+  } else {
+    state.wishlist.push(id);
+    toast(uiText('addedToWishlist'));
+  }
+  saveLocal();
+  renderStore();
+}
+
+function renderCart() {
+  const wrap = $('#cartItems');
+  if (!state.cart.length) {
+    wrap.innerHTML = `<p class="muted">${escapeHtml(uiText('emptyCart'))}</p>`;
+    $('#cartTotal').textContent = '0 EGP';
+    return;
+  }
+  wrap.innerHTML = state.cart.map((item) => `
+    <div class="cart-item">
+      <div>
+        <b>${escapeHtml(item.name)}</b>
+        <div class="muted">${money(item.price)} × ${item.qty}</div>
+      </div>
+      <div class="qty">
+        <button type="button" data-qty="${escapeHtml(item.id)}:-1">-</button>
+        <span>${item.qty}</span>
+        <button type="button" data-qty="${escapeHtml(item.id)}:1">+</button>
+      </div>
+    </div>
+  `).join('');
+  const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+  $('#cartTotal').textContent = money(total);
+}
+
+/* ADMIN DASHBOARD */
+function renderAdmin() {
+  const totalSales = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+  $('#statOrders').textContent = state.orders.length;
+  $('#statSales').textContent = money(totalSales);
+  $('#statProducts').textContent = state.products.length;
+  $('#whatsappSetting').value = state.whatsapp;
+
+  $('#adminProducts').innerHTML = state.products.map((p) => `
+    <tr>
+      <td>${escapeHtml(p.emoji || '✨')} <b>${escapeHtml(p.name)}</b></td>
+      <td>${escapeHtml(CATEGORIES[p.category] || p.category)}</td>
+      <td>${money(p.price)}</td>
+      <td>${p.discount ? p.discount + '%' : '-'}</td>
+      <td>
+        <button type="button" class="icon-btn" data-edit="${escapeHtml(p.id)}">تعديل</button>
+        <button type="button" class="icon-btn danger" data-del="${escapeHtml(p.id)}">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+
+  const orderStatuses = { new: 'جديد', confirmed: 'تم التأكيد', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
+  const orderTpl = (o) => {
+    const created = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString('ar-EG') : 'وقت غير متاح';
+    const status = orderStatuses[o.status] ? o.status : 'new';
+    return `
+      <article class="order-card">
+        <div class="order-top">
+          <div><b>${escapeHtml(o.customerName)}</b> • <span class="muted">${escapeHtml(o.customerPhone)}</span></div>
+          <div><b>${money(o.total)}</b></div>
+        </div>
+        <div class="order-meta"><span>${escapeHtml(created)}</span><span class="order-status status-${status}">${orderStatuses[status]}</span></div>
+        <div class="muted">العنوان: ${escapeHtml(o.customerAddress)}</div>
+        <div class="muted">المنتجات: ${(o.items || []).map((i) => `${escapeHtml(i.name)} (${Number(i.qty) || 0})`).join(' + ')}</div>
+        ${o.notes ? `<div class="muted">ملاحظات: ${escapeHtml(o.notes)}</div>` : ''}
+        <label class="order-status-control">تحديث الحالة
+          <select data-order-status="${escapeHtml(o.id)}">
+            ${Object.entries(orderStatuses).map(([value, label]) => `<option value="${value}" ${status === value ? 'selected' : ''}>${label}</option>`).join('')}
+          </select>
+        </label>
+      </article>
+    `;
+  };
+  $('#recentOrders').innerHTML = state.orders.slice(0, 5).map(orderTpl).join('') || '<p class="muted">لا توجد طلبات بعد.</p>';
+  $('#allOrders').innerHTML = state.orders.map(orderTpl).join('') || '<p class="muted">لا توجد طلبات بعد.</p>';
+  if (state.isAdmin) renderContentEditor();
+}
+
+function checkRoute() {
+  const isAdmin = location.hash === '#admin';
+  $('#storeView').classList.toggle('hidden', isAdmin);
+  $('#adminView').classList.toggle('hidden', !isAdmin);
+  if (isAdmin) {
+    if (!hasFirebase) {
+      $('#adminLogin').classList.remove('hidden');
+      $('#dashboard').classList.add('hidden');
+      $('#loginError').textContent = uiText('adminSetupMissing');
+    }
+    renderAdmin();
+  }
+}
+
+/* EVENTS */
+document.addEventListener('click', (e) => {
+  const addBtn = e.target.closest('[data-add]');
+  if (addBtn) return addToCart(addBtn.dataset.add);
+
+  const wishBtn = e.target.closest('[data-wish]');
+  if (wishBtn) return toggleWish(wishBtn.dataset.wish);
+
+  const catPick = e.target.closest('[data-cat-pick]');
+  if (catPick) {
+    state.filter = catPick.dataset.catPick;
+    renderCategories();
+    renderStore();
+    document.getElementById('featured')?.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  const filterBtn = e.target.closest('[data-filter]');
+  if (filterBtn) {
+    state.filter = filterBtn.dataset.filter;
+    renderCategories();
+    renderStore();
+    return;
+  }
+
+  const qtyBtn = e.target.closest('[data-qty]');
+  if (qtyBtn) {
+    const [id, deltaStr] = qtyBtn.dataset.qty.split(':');
+    const delta = Number(deltaStr);
+    const item = state.cart.find((x) => x.id === id);
+    if (item) {
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter((x) => x.id !== id);
+      saveLocal();
+      renderCart();
+      updateBadges();
+    }
+    return;
+  }
+
+  const dot = e.target.closest('[data-hero-dot]');
+  if (dot) {
+    state.heroIndex = Number(dot.dataset.heroDot);
+    renderHeroSlide();
+    return;
+  }
+
+  const sideTab = e.target.closest('.side-tab');
+  if (sideTab) {
+    document.querySelectorAll('.side-tab').forEach((b) => b.classList.remove('active'));
+    sideTab.classList.add('active');
+    document.querySelectorAll('.admin-tab').forEach((t) => t.classList.add('hidden'));
+    $(`#tab-${sideTab.dataset.tab}`)?.classList.remove('hidden');
+    return;
+  }
+
+  const editBtn = e.target.closest('[data-edit]');
+  if (editBtn) {
+    const p = state.products.find((x) => x.id === editBtn.dataset.edit);
+    if (!p) return;
+    $('#modalTitle').textContent = 'تعديل المنتج';
+    $('#productId').value = p.id;
+    $('#productName').value = p.name;
+    $('#productPrice').value = p.price;
+    $('#productDiscount').value = p.discount || '';
+    $('#productCategory').value = p.category;
+    $('#productEmoji').value = p.emoji || '';
+    $('#productImage').value = p.image || '';
+    $('#productDescription').value = p.description || '';
+    $('#productModal').classList.remove('hidden');
+    return;
+  }
+
+  const delBtn = e.target.closest('[data-del]');
+  if (delBtn) {
+    if (!db || !state.isAdmin) return toast('سجّل الدخول بحساب أدمن لحذف المنتج.');
+    deleteDoc(doc(db, 'products', delBtn.dataset.del)).then(() => {
+      state.products = state.products.filter((x) => x.id !== delBtn.dataset.del);
+      saveLocal();
+      renderStore();
+      renderAdmin();
+      toast(uiText('productDeleted'));
+    }).catch(() => toast(uiText('productDeleteFailed')));
+  }
+});
+
+document.addEventListener('change', async (e) => {
+  const statusSelect = e.target.closest('[data-order-status]');
+  if (!statusSelect) return;
+  if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  const orderId = statusSelect.dataset.orderStatus;
+  const allowed = ['new', 'confirmed', 'shipped', 'completed', 'cancelled'];
+  if (!allowed.includes(statusSelect.value)) return;
+  statusSelect.disabled = true;
+  try {
+    await updateDoc(doc(db, 'orders', orderId), { status: statusSelect.value });
+    toast('تم تحديث حالة الطلب');
+  } catch (error) {
+    toast('تعذر تحديث حالة الطلب');
+  } finally {
+    statusSelect.disabled = false;
+  }
+});
+
+$('#heroPrev')?.addEventListener('click', () => {
+  state.heroIndex = (state.heroIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+  renderHeroSlide();
+});
+$('#heroNext')?.addEventListener('click', () => {
+  state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length;
+  renderHeroSlide();
+});
+
+$('#searchInput')?.addEventListener('input', (e) => {
+  state.search = e.target.value;
+  renderStore();
+});
+
+$('#menuToggle')?.addEventListener('click', () => {
+  $('#mainNav').classList.toggle('open');
+});
+
+$('#cartOpen')?.addEventListener('click', () => {
+  $('#cartDrawer').classList.add('open');
+  $('#cartBackdrop').classList.add('open');
+  renderCart();
+});
+const closeCart = () => {
+  $('#cartDrawer').classList.remove('open');
+  $('#cartBackdrop').classList.remove('open');
+};
+$('#cartClose')?.addEventListener('click', closeCart);
+$('#cartBackdrop')?.addEventListener('click', closeCart);
+
+$('#checkoutForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!state.cart.length) return toast(uiText('emptyCheckout'));
+  if (!/^\d{6,20}$/.test(state.whatsapp || '')) return toast(uiText('whatsappMissing'));
+  const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const order = {
+    customerName: $('#customerName').value.trim(),
+    customerPhone: $('#customerPhone').value.trim(),
+    customerAddress: $('#customerAddress').value.trim(),
+    notes: $('#orderNotes').value.trim(),
+    items: [...state.cart],
+    total,
+    status: 'new',
+    createdAt: serverTimestamp()
+  };
+  const whatsappTab = window.open('about:blank', '_blank');
+  try {
+    if (!db) throw new Error('Firebase is not configured');
+    await addDoc(collection(db, 'orders'), order);
+  } catch (error) {
+    whatsappTab?.close();
+    return toast(uiText('orderFailed'));
+  }
+  state.cart = [];
+  saveLocal();
+  renderCart();
+  updateBadges();
+  closeCart();
+
+  const lines = order.items.map((i) => `• ${i.name} × ${i.qty} = ${money(i.price * i.qty)}`).join('\n');
+  const msg = `مرحباً VELOR ✨\nطلب جديد:\n${lines}\n\nالإجمالي: ${money(total)}\nالاسم: ${order.customerName}\nالموبايل: ${order.customerPhone}\nالعنوان: ${order.customerAddress}`;
+  if (whatsappTab) whatsappTab.location.href = `https://wa.me/${state.whatsapp}?text=${encodeURIComponent(msg)}`;
+  toast(uiText('orderComplete'));
+});
+
+$('#newsletterForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    if (!db) throw new Error('Firebase is not configured');
+    await addDoc(collection(db, 'subscribers'), { email: $('#newsletterEmail').value.trim(), createdAt: serverTimestamp() });
+  } catch (error) {
+    return toast(uiText('newsletterFailed'));
+  }
+  $('#newsletterEmail').value = '';
+  toast(uiText('newsletterComplete'));
+});
+
+$('#addProductBtn')?.addEventListener('click', () => {
+  $('#modalTitle').textContent = 'إضافة منتج جديد';
+  $('#productForm').reset();
+  $('#productId').value = '';
+  $('#productModal').classList.remove('hidden');
+});
+$('#modalClose')?.addEventListener('click', () => $('#productModal').classList.add('hidden'));
+
+$('#productForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = $('#productId').value || 'v_' + Date.now();
+  const item = {
+    id,
+    name: $('#productName').value.trim(),
+    price: Number($('#productPrice').value),
+    discount: Number($('#productDiscount').value || 0),
+    category: $('#productCategory').value,
+    emoji: $('#productEmoji').value.trim() || '✨',
+    image: $('#productImage').value.trim(),
+    description: $('#productDescription').value.trim(),
+    ratingCount: 50,
+    published: true
+  };
+  try {
+    if (!db || !state.isAdmin) throw new Error('Admin access required');
+    await setDoc(doc(db, 'products', id), item, { merge: true });
+  } catch (error) {
+    return toast(uiText('productFailed'));
+  }
+  const idx = state.products.findIndex((p) => p.id === id);
+  if (idx >= 0) state.products[idx] = { ...state.products[idx], ...item };
+  else state.products.unshift(item);
+  saveLocal();
+  renderStore();
+  renderAdmin();
+  $('#productModal').classList.add('hidden');
+  toast(uiText('productSaved'));
+});
+
+$('#saveSettings')?.addEventListener('click', async () => {
+  const nextWhatsApp = $('#whatsappSetting').value.trim();
+  if (!/^\d{6,20}$/.test(nextWhatsApp)) return toast('أدخل رقم واتساب صحيحًا بكود الدولة وبدون + أو مسافات.');
+  state.whatsapp = nextWhatsApp;
+  try {
+    if (!db || !state.isAdmin) throw new Error('Admin access required');
+    await setDoc(doc(db, 'settings', 'storeSettings'), { whatsapp: state.whatsapp });
+  } catch (error) {
+    return toast(uiText('settingsFailed'));
+  }
+  saveLocal();
+  toast(uiText('settingsSaved'));
+});
+
+$('#saveContent')?.addEventListener('click', async () => {
+    if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  const text = Object.fromEntries([...$('#staticContentFields').querySelectorAll('[data-copy-key]')].map((input) => [input.dataset.copyKey, input.value]));
+  const heroes = (state.siteContent.heroes || HERO_SLIDES).map((slide, index) => ({
+    ...slide,
+    ...Object.fromEntries([...$(`#heroContentFields`).querySelectorAll(`[data-hero="${index}"]`)].map((input) => [input.dataset.field, input.value]))
+  }));
+  const categories = (state.siteContent.categories || CATEGORY_CARDS).map((category, index) => ({
+    ...category,
+    ...Object.fromEntries([...$('#categoryContentFields').querySelectorAll(`[data-category="${index}"]`)].map((input) => [input.dataset.field, input.value]))
+  }));
+  const categoryLabels = Object.fromEntries([...$('#categoryContentFields').querySelectorAll('[data-category-label]')].map((input) => [input.dataset.categoryLabel, input.value]));
+  const messages = Object.fromEntries([...document.querySelectorAll('[data-ui-message]')].map((input) => [input.dataset.uiMessage, input.value]));
+  const currencyLabel = $('#messageFields [data-currency-label]').value.trim() || 'EGP';
+  const content = { text, heroes, categories, categoryLabels, messages, currencyLabel };
+  try {
+    await setDoc(doc(db, 'settings', 'siteContent'), { ...content, updatedAt: serverTimestamp() });
+    state.siteContent = content;
+    applyStaticContent();
+    renderHeroSlide();
+    renderCategories();
+    toast(uiText('contentSaved'));
+  } catch (error) {
+    toast(uiText('contentFailed'));
+  }
+});
+
+if (hasFirebase && auth) {
+  onSnapshot(query(collection(db, 'products'), where('published', '==', true)), (snapshot) => {
+    if (snapshot.empty) return;
+    state.products = snapshot.docs.map((item) => ({ ...item.data(), id: item.id })).filter((product) => product.published !== false);
+    saveLocal();
+    renderStore();
+    renderAdmin();
+  }, () => toast(uiText('productsFailed')));
+
+  onSnapshot(doc(db, 'settings', 'storeSettings'), (snapshot) => {
+    if (!snapshot.exists()) return;
+    state.whatsapp = snapshot.data().whatsapp || defaultWhatsAppNumber;
+    saveLocal();
+    if ($('#whatsappSetting')) $('#whatsappSetting').value = state.whatsapp;
+  });
+
+  onSnapshot(doc(db, 'settings', 'siteContent'), (snapshot) => {
+    if (!snapshot.exists()) return;
+    const saved = snapshot.data();
+    state.siteContent = {
+      text: saved.text || {}, heroes: saved.heroes || HERO_SLIDES,
+      categories: saved.categories || CATEGORY_CARDS, categoryLabels: saved.categoryLabels || CATEGORIES,
+      messages: saved.messages || UI_MESSAGES, currencyLabel: saved.currencyLabel || 'EGP'
+    };
+    applyStaticContent();
+    renderHeroSlide();
+    renderCategories();
+    if (state.isAdmin) renderContentEditor();
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    state.isAdmin = false;
+    $('#adminLogin').classList.remove('hidden');
+    $('#dashboard').classList.add('hidden');
+    if (stopOrdersListener) stopOrdersListener();
+    if (user) {
+      try {
+        const [token, adminDoc] = await Promise.all([getIdTokenResult(user, true), getDoc(doc(db, 'admins', user.uid))]);
+        state.isAdmin = token.claims.admin === true || (adminDoc.exists() && adminDoc.data()?.active === true);
+      } catch (error) {
+        state.isAdmin = false;
+      }
+    }
+    $('#adminLogin').classList.toggle('hidden', state.isAdmin);
+    $('#dashboard').classList.toggle('hidden', !state.isAdmin);
+    if (user && !state.isAdmin) {
+      $('#loginError').textContent = uiText('notAnAdmin');
+      await signOut(auth);
+      return;
+    }
+    if (state.isAdmin) {
+      try {
+        const products = await getDocs(collection(db, 'products'));
+        if (products.empty) {
+          await Promise.all(DEFAULT_PRODUCTS.map((product) => setDoc(doc(db, 'products', product.id), { ...product, published: true })));
+        }
+      } catch (error) {
+        toast(uiText('productsFailed'));
+      }
+      stopOrdersListener = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), (snapshot) => {
+        state.orders = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
+        renderAdmin();
+      }, () => toast(uiText('ordersFailed')));
+      renderAdmin();
+    }
+  });
+  $('#loginForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, $('#adminEmail').value, $('#adminPassword').value);
+    } catch (err) {
+      $('#loginError').textContent = uiText('loginFailed');
+    }
+  });
+  $('#logoutBtn')?.addEventListener('click', () => signOut(auth));
+}
+
+window.addEventListener('hashchange', checkRoute);
+
+// Init
+renderHeroSlide();
+renderCategories();
+renderStore();
+renderCart();
+discoverCMSFields();
+applyStaticContent();
+checkRoute();

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5d796"/>
+      <stop offset="50%" stop-color="#d8a856"/>
+      <stop offset="100%" stop-color="#9c6e24"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="#070e1a"/>
+  <path d="M54 58L120 156L186 58H157L120 113L83 58H54Z" fill="url(#g)"/>
+  <path d="M97 58L120 92L143 58H126L120 67L114 58H97Z" fill="url(#g)"/>
+  <text x="120" y="198" text-anchor="middle" fill="#ffffff" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="28" letter-spacing="8">VELOR</text>
+</svg>

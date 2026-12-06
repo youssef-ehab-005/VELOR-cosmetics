@@ -1,0 +1,11 @@
+{
+  "name": "velor-mens-grooming",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "set-admin": "node scripts/set-admin-claim.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
