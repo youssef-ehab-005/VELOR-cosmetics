@@ -385,7 +385,14 @@
             <div id="heroContentFields" class="content-fields"></div>
           </div>
           <div class="admin-panel content-panel">
-            <h3>الأقسام</h3>
+            <h3>إدارة الأقسام</h3>
+            <p class="muted">أضف أقسامًا جديدة أو احذف الأقسام التي لم تعد تحتاجها. لا يمكن حذف قسم يحتوي على منتجات.</p>
+            <div class="category-create-row">
+              <label>اسم القسم الجديد<input id="newCategoryName" maxlength="60" placeholder="مثال: العناية بالجسم"></label>
+              <label>وصف القسم<input id="newCategorySub" maxlength="120" placeholder="وصف قصير يظهر في المتجر"></label>
+              <label>الأيقونة<input id="newCategoryIcon" maxlength="8" value="✨" placeholder="✨"></label>
+              <button type="button" class="btn gold" id="addCategoryBtn">+ إضافة قسم</button>
+            </div>
             <div id="categoryContentFields" class="content-fields"></div>
           </div>
           <div class="admin-panel content-panel">
@@ -457,13 +464,7 @@
           <label>نسبة الخصم % (اختياري)<input id="productDiscount" type="number" min="0" max="90" placeholder="20"></label>
         </div>
         <label>القسم
-          <select id="productCategory">
-            <option value="skincare">العناية بالبشرة</option>
-            <option value="makeup">المكياج</option>
-            <option value="haircare">العناية بالشعر</option>
-            <option value="fragrance">العطور</option>
-            <option value="market">المجموعات والبوكسات</option>
-          </select>
+          <select id="productCategory"></select>
         </label>
         <label>رمز / Emoji<input id="productEmoji" placeholder="✨"></label>
         <label>رابط صورة المنتج (اختياري)<input id="productImage" type="url" placeholder="https://..."></label>

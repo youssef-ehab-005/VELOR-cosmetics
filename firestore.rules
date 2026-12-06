@@ -41,7 +41,7 @@ service cloud.firestore {
         && data.keys().hasAll(['id', 'name', 'category', 'price', 'discount', 'description', 'published'])
         && data.id is string && data.id.size() <= 80
         && data.name is string && data.name.size() > 0 && data.name.size() <= 160
-        && data.category in ['skincare', 'makeup', 'haircare', 'fragrance', 'market']
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 80 && data.category.matches('^[A-Za-z0-9_-]+$')
         && data.price is number && data.price >= 0 && data.price <= 10000000
         && data.discount is number && data.discount >= 0 && data.discount <= 90
         && data.description is string && data.description.size() <= 1000

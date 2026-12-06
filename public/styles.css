@@ -910,3 +910,11 @@ th, td { padding: 11px; border-bottom: 1px solid var(--line); text-align: right;
 .order-status-control{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:.85rem}
 .order-status-control select{min-width:150px;padding:9px 12px;border:1px solid rgba(216,168,86,.3);border-radius:10px;background:#101b2b;color:#f4eee4;font:inherit}
 @media(max-width:600px){.order-meta{align-items:flex-start;flex-direction:column}.order-status-control{align-items:flex-start;flex-direction:column}}
+
+/* Admin category management */
+.category-create-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin:16px 0 22px;padding:16px;border:1px solid rgba(196,164,105,.28);border-radius:14px;background:rgba(196,164,105,.045)}
+.category-create-row label{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.category-create-row input{width:100%;min-width:0}
+.category-delete-btn{margin-top:8px}
+@media(max-width:760px){.category-create-row{grid-template-columns:1fr 1fr}.category-create-row button{grid-column:1/-1}}
+@media(max-width:460px){.category-create-row{grid-template-columns:1fr}}

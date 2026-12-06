@@ -181,13 +181,16 @@ function renderContentEditor() {
     <fieldset class="content-card"><legend>الشريحة ${index + 1}</legend>
       ${['eyebrow', 'title', 'desc', 'cta', 'href'].map((field) => `<label>${({ eyebrow: 'العنوان الصغير', title: 'العنوان الرئيسي', desc: 'الوصف', cta: 'نص الزر', href: 'رابط الزر' })[field]}<input data-hero="${index}" data-field="${field}" value="${escapeHtml(slide[field] || '')}"></label>`).join('')}
     </fieldset>`).join('');
-  $('#categoryContentFields').innerHTML = Object.entries(state.siteContent.categoryLabels || CATEGORIES).map(([key, value]) => `<label>اسم فلتر ${escapeHtml(CATEGORIES[key] || key)}<input data-category-label="${escapeHtml(key)}" value="${escapeHtml(value)}"></label>`).join('') +
+  $('#categoryContentFields').innerHTML =
+    `<label>اسم فلتر عرض الكل<input data-category-label="all" value="${escapeHtml(state.siteContent.categoryLabels?.all || 'الكل')}"></label>` +
     `<label>نص استكشاف القسم<input data-ui-message="categoryExplore" value="${escapeHtml(state.siteContent.messages?.categoryExplore || UI_MESSAGES.categoryExplore)}"></label>` +
     (state.siteContent.categories || CATEGORY_CARDS).map((category, index) => `
-      <fieldset class="content-card"><legend>بطاقة القسم ${index + 1}</legend>
+      <fieldset class="content-card">
+        <legend>${escapeHtml(category.title || `القسم ${index + 1}`)}</legend>
         <label>الاسم<input data-category="${index}" data-field="title" value="${escapeHtml(category.title)}"></label>
         <label>الوصف<input data-category="${index}" data-field="sub" value="${escapeHtml(category.sub)}"></label>
         <label>الرمز<input data-category="${index}" data-field="icon" value="${escapeHtml(category.icon)}"></label>
+        <button type="button" class="icon-btn danger category-delete-btn" data-category-delete="${escapeHtml(category.id)}">حذف القسم</button>
       </fieldset>`).join('');
   $('#messageFields').innerHTML = Object.entries(UI_MESSAGES).filter(([key]) => key !== 'categoryExplore').map(([key, fallback]) => `<label>${escapeHtml(UI_MESSAGE_LABELS[key] || key)}<input data-ui-message="${key}" value="${escapeHtml(state.siteContent.messages?.[key] || fallback)}"></label>`).join('');
   $('#messageFields').insertAdjacentHTML('afterbegin', `<label>رمز العملة<input data-currency-label value="${escapeHtml(state.siteContent.currencyLabel || 'EGP')}"></label>`);
@@ -225,6 +228,18 @@ function renderHeroSlide() {
 }
 
 /* CATEGORY STRIP & FILTER PILLS */
+function renderProductCategoryOptions(selectedValue = '') {
+  const select = $('#productCategory');
+  if (!select) return;
+  const categories = state.siteContent.categories || CATEGORY_CARDS;
+  select.innerHTML = categories.map((category) =>
+    `<option value="${escapeHtml(category.id)}">${escapeHtml(category.title)}</option>`
+  ).join('');
+  if (selectedValue && categories.some((category) => category.id === selectedValue)) {
+    select.value = selectedValue;
+  }
+}
+
 function renderCategories() {
   const categories = state.siteContent.categories || CATEGORY_CARDS;
   const categoryLabels = state.siteContent.categoryLabels || CATEGORIES;
@@ -262,7 +277,7 @@ function productCard(p) {
             : `<div class="product-bottle-mock"><span>${escapeHtml(p.emoji || '✨')}</span><small>VELOR</small></div>`}
         </div>
         <h3>${escapeHtml(p.name)}</h3>
-        <p class="product-sub">${escapeHtml(p.description || state.siteContent.categoryLabels?.[p.category] || CATEGORIES[p.category] || 'VELOR Luxury')}</p>
+        <p class="product-sub">${escapeHtml(p.description || state.siteContent.categoryLabels?.[p.category] || (state.siteContent.categories || CATEGORY_CARDS).find((c) => c.id === p.category)?.title || CATEGORIES[p.category] || 'VELOR Luxury')}</p>
       </div>
       <div>
         <div class="price-row">
@@ -358,6 +373,7 @@ function renderCart() {
 
 /* ADMIN DASHBOARD */
 function renderAdmin() {
+  renderProductCategoryOptions($('#productCategory')?.value || '');
   const totalSales = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
   $('#statOrders').textContent = state.orders.length;
   $('#statSales').textContent = money(totalSales);
@@ -367,7 +383,7 @@ function renderAdmin() {
   $('#adminProducts').innerHTML = state.products.map((p) => `
     <tr>
       <td>${escapeHtml(p.emoji || '✨')} <b>${escapeHtml(p.name)}</b></td>
-      <td>${escapeHtml(CATEGORIES[p.category] || p.category)}</td>
+      <td>${escapeHtml(state.siteContent.categoryLabels?.[p.category] || (state.siteContent.categories || CATEGORY_CARDS).find((c) => c.id === p.category)?.title || p.category)}</td>
       <td>${money(p.price)}</td>
       <td>${p.discount ? p.discount + '%' : '-'}</td>
       <td>
@@ -483,6 +499,7 @@ document.addEventListener('click', (e) => {
     $('#productName').value = p.name;
     $('#productPrice').value = p.price;
     $('#productDiscount').value = p.discount || '';
+    renderProductCategoryOptions(p.category);
     $('#productCategory').value = p.category;
     $('#productEmoji').value = p.emoji || '';
     $('#productImage').value = p.image || '';
@@ -602,6 +619,7 @@ $('#newsletterForm')?.addEventListener('submit', async (e) => {
 $('#addProductBtn')?.addEventListener('click', () => {
   $('#modalTitle').textContent = 'إضافة منتج جديد';
   $('#productForm').reset();
+  renderProductCategoryOptions();
   $('#productId').value = '';
   $('#productModal').classList.remove('hidden');
 });
@@ -652,6 +670,52 @@ $('#saveSettings')?.addEventListener('click', async () => {
   toast(uiText('settingsSaved'));
 });
 
+$('#addCategoryBtn')?.addEventListener('click', () => {
+  if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  const title = $('#newCategoryName').value.trim();
+  const sub = $('#newCategorySub').value.trim();
+  const icon = $('#newCategoryIcon').value.trim() || '✨';
+  if (!title) return toast('اكتب اسم القسم أولاً.');
+  const categories = state.siteContent.categories || CATEGORY_CARDS;
+  if (categories.some((category) => category.title.trim().toLowerCase() === title.toLowerCase())) {
+    return toast('هذا القسم موجود بالفعل.');
+  }
+  const base = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 35);
+  const id = base ? `custom_${base}` : `section_${Date.now()}`;
+  if (categories.some((category) => category.id === id)) return toast('يوجد قسم بمعرّف مشابه؛ جرّب اسمًا آخر.');
+  state.siteContent.categories = [...categories, { id, title, sub, icon }];
+  state.siteContent.categoryLabels = { ...(state.siteContent.categoryLabels || CATEGORIES), [id]: title };
+  $('#newCategoryName').value = '';
+  $('#newCategorySub').value = '';
+  $('#newCategoryIcon').value = '✨';
+  renderContentEditor();
+  renderProductCategoryOptions();
+  toast('تمت إضافة القسم. اضغط «حفظ ونشر المحتوى» لنشره على المتجر.');
+});
+
+document.addEventListener('click', (event) => {
+  const deleteButton = event.target.closest('[data-category-delete]');
+  if (!deleteButton) return;
+  if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  const id = deleteButton.dataset.categoryDelete;
+  const category = (state.siteContent.categories || CATEGORY_CARDS).find((item) => item.id === id);
+  if (!category) return;
+  if (state.products.some((product) => product.category === id)) {
+    return toast('لا يمكن حذف القسم لأنه يحتوي على منتجات. انقل المنتجات إلى قسم آخر أولاً.');
+  }
+  if (!confirm(`هل تريد حذف قسم «${category.title}»؟`)) return;
+  state.siteContent.categories = (state.siteContent.categories || CATEGORY_CARDS).filter((item) => item.id !== id);
+  const labels = { ...(state.siteContent.categoryLabels || CATEGORIES) };
+  delete labels[id];
+  state.siteContent.categoryLabels = labels;
+  if (state.filter === id) state.filter = 'all';
+  renderContentEditor();
+  renderCategories();
+  renderStore();
+  renderProductCategoryOptions();
+  toast('تم حذف القسم من المسودة. اضغط «حفظ ونشر المحتوى» لتأكيد الحذف.');
+});
+
 $('#saveContent')?.addEventListener('click', async () => {
     if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
   const text = Object.fromEntries([...$('#staticContentFields').querySelectorAll('[data-copy-key]')].map((input) => [input.dataset.copyKey, input.value]));
@@ -663,7 +727,11 @@ $('#saveContent')?.addEventListener('click', async () => {
     ...category,
     ...Object.fromEntries([...$('#categoryContentFields').querySelectorAll(`[data-category="${index}"]`)].map((input) => [input.dataset.field, input.value]))
   }));
-  const categoryLabels = Object.fromEntries([...$('#categoryContentFields').querySelectorAll('[data-category-label]')].map((input) => [input.dataset.categoryLabel, input.value]));
+  const categoryLabels = {
+    ...(state.siteContent.categoryLabels || CATEGORIES),
+    ...Object.fromEntries([...$('#categoryContentFields').querySelectorAll('[data-category-label]')].map((input) => [input.dataset.categoryLabel, input.value])),
+    ...Object.fromEntries(categories.map((category) => [category.id, category.title]))
+  };
   const messages = Object.fromEntries([...document.querySelectorAll('[data-ui-message]')].map((input) => [input.dataset.uiMessage, input.value]));
   const currencyLabel = $('#messageFields [data-currency-label]').value.trim() || 'EGP';
   const content = { text, heroes, categories, categoryLabels, messages, currencyLabel };
@@ -673,6 +741,8 @@ $('#saveContent')?.addEventListener('click', async () => {
     applyStaticContent();
     renderHeroSlide();
     renderCategories();
+    renderProductCategoryOptions();
+    renderAdmin();
     toast(uiText('contentSaved'));
   } catch (error) {
     toast(uiText('contentFailed'));
@@ -706,6 +776,7 @@ if (hasFirebase && auth) {
     applyStaticContent();
     renderHeroSlide();
     renderCategories();
+    renderProductCategoryOptions();
     if (state.isAdmin) renderContentEditor();
   });
 
