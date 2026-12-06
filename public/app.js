@@ -3,47 +3,6 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, getIdTokenResult } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, updateDoc, onSnapshot, query, where, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-const CATEGORY_CARDS = [
-  { id: 'skincare', title: 'العناية بالبشرة', sub: 'ترطيب وإشراقة نقية', icon: '🧴' },
-  { id: 'makeup', title: 'المكياج', sub: 'لمسة مخملية تدوم', icon: '💄' },
-  { id: 'haircare', title: 'العناية بالشعر', sub: 'نعومة ولمعان صحي', icon: '✨' },
-  { id: 'fragrance', title: 'العطور', sub: 'اترك بصمتك الفاخرة', icon: '🌸' },
-  { id: 'market', title: 'المجموعات', sub: 'بوكسات متكاملة بخصم', icon: '🎁' }
-];
-
-const CATEGORIES = {
-  all: 'الكل',
-  skincare: 'العناية بالبشرة',
-  makeup: 'المكياج',
-  haircare: 'العناية بالشعر',
-  fragrance: 'العطور',
-  market: 'المجموعات والبوكسات'
-};
-
-const HERO_SLIDES = [
-  {
-    eyebrow: 'COSMETICS & LUXURY CARE',
-    title: 'VELOR',
-    desc: 'إشراقة أرقى. ثقة أقوى. تركيبات تجميلية وعناية متكاملة صُممت لجمالك.',
-    cta: 'تسوق الآن',
-    href: '#featured'
-  },
-  {
-    eyebrow: 'PURE RADIANCE COLLECTION',
-    title: 'VELOR',
-    desc: 'سيرومات فيتامين سي والهيالورونيك أسيد لبشرة مشدودة ومشرقة طوال اليوم.',
-    cta: 'اكتشف العناية بالبشرة',
-    href: '#featured'
-  },
-  {
-    eyebrow: 'SIGNATURE EAU DE PARFUM',
-    title: 'VELOR',
-    desc: 'عطور فاخرة بتركيز عالٍ وثبات يدوم لأكثر من 24 ساعة.',
-    cta: 'تصفح العطور',
-    href: '#featured'
-  }
-];
-
 const UI_MESSAGES = {
   addToCart: 'أضف للسلة', wishlistTitle: 'المفضلة', categoryExplore: 'استكشف',
   emptyCart: 'حقيبة التسوق فارغة حالياً.', noSearchResults: 'لا توجد منتجات مطابقة لبحثك.',
@@ -76,19 +35,6 @@ const UI_MESSAGE_LABELS = {
   productsFailed: 'رسالة تعذر تحميل المنتجات', ordersFailed: 'رسالة تعذر تحميل الطلبات'
 };
 
-const DEFAULT_PRODUCTS = [
-  { id: 'v1', name: 'VELOR غسول البشرة النقي', category: 'skincare', price: 320, discount: 20, ratingCount: 124, emoji: '🧴', description: 'غسول رغوي لطيف ينقي المسام بعمق دون جفاف.' },
-  { id: 'v2', name: 'VELOR سيروم النضارة الذهبي', category: 'skincare', price: 480, discount: 15, ratingCount: 98, emoji: '💧', description: 'فيتامين سي 15% + حمض الهيالورونيك لإشراقة فورية.' },
-  { id: 'v3', name: 'VELOR كريم الترطيب المخملي', category: 'skincare', price: 390, discount: 0, ratingCount: 72, emoji: '✨', description: 'كريم ليلي ونهاري غني بالسيراميد لتغذية البشرة.' },
-  { id: 'v4', name: 'VELOR سبلاش الجسم الفاخر', category: 'fragrance', price: 290, discount: 0, ratingCount: 67, emoji: '🌿', description: 'انتعاش يدوم طوال اليوم بنفحات الفانيليا والمسك.' },
-  { id: 'v5', name: 'VELOR أو دو بارفان الملكي', category: 'fragrance', price: 790, discount: 25, ratingCount: 210, emoji: '🌸', description: 'عطر شرقي زهري دافئ بتركيز Eau de Parfum.' },
-  { id: 'v6', name: 'VELOR تنت الشفاه والخدود', category: 'makeup', price: 240, discount: 10, ratingCount: 89, emoji: '💄', description: 'لون وردي طبيعي ثابت ومقاوم للتلطخ.' },
-  { id: 'v7', name: 'VELOR سيروم إصلاح الشعر', category: 'haircare', price: 360, discount: 15, ratingCount: 112, emoji: '🫧', description: 'بزيت الأرجان والكيراتين لحماية الشعر من التقصف.' },
-  { id: 'v8', name: 'بوكس الإشراقة المتكامل', category: 'market', price: 1150, discount: 25, ratingCount: 64, emoji: '🎁', description: 'غسول + سيروم فيتامين سي + كريم ترطيب في علبة فاخرة.' },
-  { id: 'v9', name: 'مجموعة العطور الملكية', category: 'market', price: 1350, discount: 20, ratingCount: 51, emoji: '👑', description: 'عطر VELOR الأساسي مع عطر جيب وبودي سبلاش.' },
-  { id: 'v10', name: 'مجموعة العناية بالشعر', category: 'market', price: 890, discount: 15, ratingCount: 47, emoji: '💫', description: 'شامبو خالٍ من السلفات + ماسك مغذي + سيروم.' }
-];
-
 const hasFirebase = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('YOUR_');
 let auth = null;
 let db = null;
@@ -100,12 +46,12 @@ if (hasFirebase) {
 }
 
 const state = {
-  products: JSON.parse(localStorage.getItem('velor_luxury_products') || 'null') || DEFAULT_PRODUCTS,
+  products: [],
   orders: JSON.parse(localStorage.getItem('velor_luxury_orders') || '[]'),
   cart: JSON.parse(localStorage.getItem('velor_luxury_cart') || '[]'),
   wishlist: JSON.parse(localStorage.getItem('velor_luxury_wish') || '[]'),
   whatsapp: (localStorage.getItem('velor_luxury_wa') === '201000000000' ? '' : localStorage.getItem('velor_luxury_wa')) || defaultWhatsAppNumber,
-  siteContent: { text: {}, heroes: HERO_SLIDES, categories: CATEGORY_CARDS, categoryLabels: CATEGORIES, messages: UI_MESSAGES, currencyLabel: 'EGP' },
+  siteContent: { text: {}, heroes: [], categories: [], categoryLabels: {}, messages: {}, currencyLabel: 'EGP' },
   isAdmin: false,
   filter: 'all',
   search: '',
@@ -177,14 +123,15 @@ function renderContentEditor() {
   const currentText = Object.fromEntries([...cmsBindings].filter(([, binding]) => binding.element).map(([key, binding]) => [key, binding.type === 'text' ? binding.element.textContent : binding.element.getAttribute(binding.attribute)]));
   const copyField = (key, value) => `<label class="content-field"><span>${escapeHtml(String(value).trim().slice(0, 72) || key)}</span><textarea data-copy-key="${escapeHtml(key)}" rows="2">${escapeHtml(state.siteContent.text?.[key] ?? value)}</textarea></label>`;
   $('#staticContentFields').innerHTML = [...cmsBindings].filter(([key, binding]) => binding.element && currentText[key] != null).map(([key]) => copyField(key, currentText[key] || key)).join('');
-  $('#heroContentFields').innerHTML = (state.siteContent.heroes || HERO_SLIDES).map((slide, index) => `
+  $('#heroContentFields').innerHTML = (state.siteContent.heroes || []).length ? (state.siteContent.heroes || []).map((slide, index) => `
     <fieldset class="content-card"><legend>الشريحة ${index + 1}</legend>
       ${['eyebrow', 'title', 'desc', 'cta', 'href'].map((field) => `<label>${({ eyebrow: 'العنوان الصغير', title: 'العنوان الرئيسي', desc: 'الوصف', cta: 'نص الزر', href: 'رابط الزر' })[field]}<input data-hero="${index}" data-field="${field}" value="${escapeHtml(slide[field] || '')}"></label>`).join('')}
-    </fieldset>`).join('');
+      <button type="button" class="icon-btn danger" data-hero-delete="${index}">حذف الشريحة</button>
+    </fieldset>`).join('') : '<p class="muted">لا توجد شرائح. أضف شريحة من زر الإضافة.</p>';
   $('#categoryContentFields').innerHTML =
     `<label>اسم فلتر عرض الكل<input data-category-label="all" value="${escapeHtml(state.siteContent.categoryLabels?.all || 'الكل')}"></label>` +
     `<label>نص استكشاف القسم<input data-ui-message="categoryExplore" value="${escapeHtml(state.siteContent.messages?.categoryExplore || UI_MESSAGES.categoryExplore)}"></label>` +
-    (state.siteContent.categories || CATEGORY_CARDS).map((category, index) => `
+    (state.siteContent.categories || []).map((category, index) => `
       <fieldset class="content-card">
         <legend>${escapeHtml(category.title || `القسم ${index + 1}`)}</legend>
         <label>الاسم<input data-category="${index}" data-field="title" value="${escapeHtml(category.title)}"></label>
@@ -192,7 +139,7 @@ function renderContentEditor() {
         <label>الرمز<input data-category="${index}" data-field="icon" value="${escapeHtml(category.icon)}"></label>
         <button type="button" class="icon-btn danger category-delete-btn" data-category-delete="${escapeHtml(category.id)}">حذف القسم</button>
       </fieldset>`).join('');
-  $('#messageFields').innerHTML = Object.entries(UI_MESSAGES).filter(([key]) => key !== 'categoryExplore').map(([key, fallback]) => `<label>${escapeHtml(UI_MESSAGE_LABELS[key] || key)}<input data-ui-message="${key}" value="${escapeHtml(state.siteContent.messages?.[key] || fallback)}"></label>`).join('');
+  $('#messageFields').innerHTML = Object.entries(UI_MESSAGES).filter(([key]) => key !== 'categoryExplore').map(([key, fallback]) => `<label>${escapeHtml(UI_MESSAGE_LABELS[key] || key)}<input data-ui-message="${key}" value="${escapeHtml(state.siteContent.messages?.[key] || '')}"></label>`).join('');
   $('#messageFields').insertAdjacentHTML('afterbegin', `<label>رمز العملة<input data-currency-label value="${escapeHtml(state.siteContent.currencyLabel || 'EGP')}"></label>`);
 }
 
@@ -206,7 +153,7 @@ function toast(msg) {
 }
 
 function saveLocal() {
-  localStorage.setItem('velor_luxury_products', JSON.stringify(state.products));
+  localStorage.removeItem('velor_luxury_products');
   localStorage.setItem('velor_luxury_orders', JSON.stringify(state.orders));
   localStorage.setItem('velor_luxury_cart', JSON.stringify(state.cart));
   localStorage.setItem('velor_luxury_wish', JSON.stringify(state.wishlist));
@@ -215,34 +162,43 @@ function saveLocal() {
 
 /* HERO SLIDER */
 function renderHeroSlide() {
-  const slide = (state.siteContent.heroes || HERO_SLIDES)[state.heroIndex] || HERO_SLIDES[0];
-  $('#heroEyebrow').textContent = slide.eyebrow;
-  $('#heroMainTitle').textContent = slide.title;
-  $('#heroDesc').textContent = slide.desc;
+  const slides = state.siteContent.heroes || [];
+  const hero = $('#home');
+  if (!slides.length) {
+    hero?.classList.add('hidden');
+    return;
+  }
+  hero?.classList.remove('hidden');
+  state.heroIndex = Math.min(state.heroIndex, slides.length - 1);
+  const slide = slides[state.heroIndex];
+  $('#heroEyebrow').textContent = slide.eyebrow || '';
+  $('#heroMainTitle').textContent = slide.title || '';
+  $('#heroDesc').textContent = slide.desc || '';
   const btn = $('#heroBtn');
-  btn.innerHTML = `${escapeHtml(slide.cta)} <span>←</span>`;
+  btn.innerHTML = `${escapeHtml(slide.cta || '')} <span>←</span>`;
   btn.href = /^#[\w-]+$/.test(slide.href || '') || /^https?:\/\//i.test(slide.href || '') ? slide.href : '#featured';
-  document.querySelectorAll('.hero-dot').forEach((d, idx) => {
-    d.classList.toggle('active', idx === state.heroIndex);
-  });
+  $('#heroDots').innerHTML = slides.map((_, idx) => `<button type="button" class="hero-dot ${idx === state.heroIndex ? 'active' : ''}" data-hero-dot="${idx}"></button>`).join('');
+  $('#heroPrev').classList.toggle('hidden', slides.length < 2);
+  $('#heroNext').classList.toggle('hidden', slides.length < 2);
 }
 
 /* CATEGORY STRIP & FILTER PILLS */
 function renderProductCategoryOptions(selectedValue = '') {
   const select = $('#productCategory');
   if (!select) return;
-  const categories = state.siteContent.categories || CATEGORY_CARDS;
-  select.innerHTML = categories.map((category) =>
-    `<option value="${escapeHtml(category.id)}">${escapeHtml(category.title)}</option>`
-  ).join('');
+  const categories = state.siteContent.categories || [];
+  select.innerHTML = categories.length
+    ? categories.map((category) => `<option value="${escapeHtml(category.id)}">${escapeHtml(category.title)}</option>`).join('')
+    : '<option value="">أضف قسمًا أولاً من إدارة الأقسام</option>';
+  select.disabled = categories.length === 0;
   if (selectedValue && categories.some((category) => category.id === selectedValue)) {
     select.value = selectedValue;
   }
 }
 
 function renderCategories() {
-  const categories = state.siteContent.categories || CATEGORY_CARDS;
-  const categoryLabels = state.siteContent.categoryLabels || CATEGORIES;
+  const categories = state.siteContent.categories || [];
+  const categoryLabels = Object.fromEntries(categories.map((c) => [c.id, c.title]));
   $('#categoryStrip').innerHTML = categories.map((c) => `
     <div class="cat-card ${state.filter === c.id ? 'active' : ''}" data-cat-pick="${c.id}">
       <div class="cat-thumb">${c.icon}</div>
@@ -254,9 +210,9 @@ function renderCategories() {
     </div>
   `).join('');
 
-  $('#filters').innerHTML = Object.entries(categoryLabels).map(([id, label]) => `
-    <button type="button" class="filter-btn ${state.filter === id ? 'active' : ''}" data-filter="${id}">${label}</button>
-  `).join('');
+  document.querySelector('.categories-wrap')?.classList.toggle('hidden', categories.length === 0);
+  $('#filters').innerHTML = categories.length ? `<button type="button" class="filter-btn ${state.filter === 'all' ? 'active' : ''}" data-filter="all">الكل</button>` + categories.map(({id,title}) => `<button type="button" class="filter-btn ${state.filter === id ? 'active' : ''}" data-filter="${escapeHtml(id)}">${escapeHtml(title)}</button>`).join('') : '';
+  if (!categories.some((c) => c.id === state.filter)) state.filter = 'all';
 }
 
 /* PRODUCT CARD TEMPLATE (MATCHING REFERENCE MOCKUP) */
@@ -277,7 +233,7 @@ function productCard(p) {
             : `<div class="product-bottle-mock"><span>${escapeHtml(p.emoji || '✨')}</span><small>VELOR</small></div>`}
         </div>
         <h3>${escapeHtml(p.name)}</h3>
-        <p class="product-sub">${escapeHtml(p.description || state.siteContent.categoryLabels?.[p.category] || (state.siteContent.categories || CATEGORY_CARDS).find((c) => c.id === p.category)?.title || CATEGORIES[p.category] || 'VELOR Luxury')}</p>
+        <p class="product-sub">${escapeHtml(p.description || state.siteContent.categoryLabels?.[p.category] || (state.siteContent.categories || []).find((c) => c.id === p.category)?.title || 'VELOR')}</p>
       </div>
       <div>
         <div class="price-row">
@@ -298,19 +254,14 @@ function renderStore() {
   const q = state.search.trim().toLowerCase();
   const matches = (p) => !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
 
-  const mainItems = state.products.filter((p) => {
-    const isSet = p.category === 'market';
-    if (state.filter === 'all') return !isSet && matches(p);
-    return p.category === state.filter && matches(p);
-  });
-
-  const setItems = state.products.filter((p) => p.category === 'market' && matches(p));
+  const mainItems = state.products.filter((p) => (state.filter === 'all' || p.category === state.filter) && matches(p));
 
   $('#menuProducts').innerHTML = mainItems.length
     ? mainItems.map(productCard).join('')
-    : `<p class="muted">${escapeHtml(uiText('noSearchResults'))}</p>`;
+    : `<p class="muted">${state.products.length ? escapeHtml(uiText('noSearchResults')) : 'لا توجد منتجات حاليًا. أضف منتجاتك من لوحة التحكم.'}</p>`;
 
-  $('#marketProductsGrid').innerHTML = setItems.map(productCard).join('');
+  $('#marketProductsGrid').innerHTML = '';
+  $('#collections')?.classList.add('hidden');
   updateBadges();
 }
 
@@ -383,7 +334,7 @@ function renderAdmin() {
   $('#adminProducts').innerHTML = state.products.map((p) => `
     <tr>
       <td>${escapeHtml(p.emoji || '✨')} <b>${escapeHtml(p.name)}</b></td>
-      <td>${escapeHtml(state.siteContent.categoryLabels?.[p.category] || (state.siteContent.categories || CATEGORY_CARDS).find((c) => c.id === p.category)?.title || p.category)}</td>
+      <td>${escapeHtml(state.siteContent.categoryLabels?.[p.category] || (state.siteContent.categories || []).find((c) => c.id === p.category)?.title || p.category)}</td>
       <td>${money(p.price)}</td>
       <td>${p.discount ? p.discount + '%' : '-'}</td>
       <td>
@@ -551,11 +502,15 @@ document.addEventListener('change', async (e) => {
 });
 
 $('#heroPrev')?.addEventListener('click', () => {
-  state.heroIndex = (state.heroIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+  const slides = state.siteContent.heroes || [];
+  if (slides.length < 2) return;
+  state.heroIndex = (state.heroIndex - 1 + slides.length) % slides.length;
   renderHeroSlide();
 });
 $('#heroNext')?.addEventListener('click', () => {
-  state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length;
+  const slides = state.siteContent.heroes || [];
+  if (slides.length < 2) return;
+  state.heroIndex = (state.heroIndex + 1) % slides.length;
   renderHeroSlide();
 });
 
@@ -638,6 +593,7 @@ $('#modalClose')?.addEventListener('click', () => $('#productModal').classList.a
 
 $('#productForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!state.siteContent.categories?.length) return toast('أضف قسمًا أولاً من محتوى الموقع قبل إضافة المنتجات.');
   const id = $('#productId').value || 'v_' + Date.now();
   const item = {
     id,
@@ -681,13 +637,35 @@ $('#saveSettings')?.addEventListener('click', async () => {
   toast(uiText('settingsSaved'));
 });
 
+$('#addHeroSlideBtn')?.addEventListener('click', () => {
+  if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  if ((state.siteContent.heroes || []).length >= 8) return toast('الحد الأقصى 8 شرائح.');
+  state.siteContent.heroes = [...(state.siteContent.heroes || []), {
+    eyebrow: '', title: '', desc: '', cta: '', href: '#featured'
+  }];
+  renderContentEditor();
+  toast('أُضيفت شريحة جديدة. اضغط حفظ ونشر المحتوى.');
+});
+
+document.addEventListener('click', (event) => {
+  const removeSlide = event.target.closest('[data-hero-delete]');
+  if (!removeSlide) return;
+  if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  const index = Number(removeSlide.dataset.heroDelete);
+  state.siteContent.heroes = (state.siteContent.heroes || []).filter((_, i) => i !== index);
+  state.heroIndex = 0;
+  renderContentEditor();
+  renderHeroSlide();
+  toast('تم حذف الشريحة من المسودة. اضغط حفظ ونشر المحتوى.');
+});
+
 $('#addCategoryBtn')?.addEventListener('click', () => {
   if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
   const title = $('#newCategoryName').value.trim();
   const sub = $('#newCategorySub').value.trim();
   const icon = $('#newCategoryIcon').value.trim() || '✨';
   if (!title) return toast('اكتب اسم القسم أولاً.');
-  const categories = state.siteContent.categories || CATEGORY_CARDS;
+  const categories = state.siteContent.categories || [];
   if (categories.some((category) => category.title.trim().toLowerCase() === title.toLowerCase())) {
     return toast('هذا القسم موجود بالفعل.');
   }
@@ -695,7 +673,7 @@ $('#addCategoryBtn')?.addEventListener('click', () => {
   const id = base ? `custom_${base}` : `section_${Date.now()}`;
   if (categories.some((category) => category.id === id)) return toast('يوجد قسم بمعرّف مشابه؛ جرّب اسمًا آخر.');
   state.siteContent.categories = [...categories, { id, title, sub, icon }];
-  state.siteContent.categoryLabels = { ...(state.siteContent.categoryLabels || CATEGORIES), [id]: title };
+  state.siteContent.categoryLabels = { ...(state.siteContent.categoryLabels || {}), [id]: title };
   $('#newCategoryName').value = '';
   $('#newCategorySub').value = '';
   $('#newCategoryIcon').value = '✨';
@@ -709,14 +687,14 @@ document.addEventListener('click', (event) => {
   if (!deleteButton) return;
   if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
   const id = deleteButton.dataset.categoryDelete;
-  const category = (state.siteContent.categories || CATEGORY_CARDS).find((item) => item.id === id);
+  const category = (state.siteContent.categories || []).find((item) => item.id === id);
   if (!category) return;
   if (state.products.some((product) => product.category === id)) {
     return toast('لا يمكن حذف القسم لأنه يحتوي على منتجات. انقل المنتجات إلى قسم آخر أولاً.');
   }
   if (!confirm(`هل تريد حذف قسم «${category.title}»؟`)) return;
-  state.siteContent.categories = (state.siteContent.categories || CATEGORY_CARDS).filter((item) => item.id !== id);
-  const labels = { ...(state.siteContent.categoryLabels || CATEGORIES) };
+  state.siteContent.categories = (state.siteContent.categories || []).filter((item) => item.id !== id);
+  const labels = { ...(state.siteContent.categoryLabels || {}) };
   delete labels[id];
   state.siteContent.categoryLabels = labels;
   if (state.filter === id) state.filter = 'all';
@@ -730,16 +708,16 @@ document.addEventListener('click', (event) => {
 $('#saveContent')?.addEventListener('click', async () => {
     if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
   const text = Object.fromEntries([...$('#staticContentFields').querySelectorAll('[data-copy-key]')].map((input) => [input.dataset.copyKey, input.value]));
-  const heroes = (state.siteContent.heroes || HERO_SLIDES).map((slide, index) => ({
+  const heroes = (state.siteContent.heroes || []).map((slide, index) => ({
     ...slide,
     ...Object.fromEntries([...$(`#heroContentFields`).querySelectorAll(`[data-hero="${index}"]`)].map((input) => [input.dataset.field, input.value]))
   }));
-  const categories = (state.siteContent.categories || CATEGORY_CARDS).map((category, index) => ({
+  const categories = (state.siteContent.categories || []).map((category, index) => ({
     ...category,
     ...Object.fromEntries([...$('#categoryContentFields').querySelectorAll(`[data-category="${index}"]`)].map((input) => [input.dataset.field, input.value]))
   }));
   const categoryLabels = {
-    ...(state.siteContent.categoryLabels || CATEGORIES),
+    ...(state.siteContent.categoryLabels || {}),
     ...Object.fromEntries([...$('#categoryContentFields').querySelectorAll('[data-category-label]')].map((input) => [input.dataset.categoryLabel, input.value])),
     ...Object.fromEntries(categories.map((category) => [category.id, category.title]))
   };
@@ -762,7 +740,6 @@ $('#saveContent')?.addEventListener('click', async () => {
 
 if (hasFirebase && auth) {
   onSnapshot(query(collection(db, 'products'), where('published', '==', true)), (snapshot) => {
-    if (snapshot.empty) return;
     state.products = snapshot.docs.map((item) => ({ ...item.data(), id: item.id })).filter((product) => product.published !== false);
     saveLocal();
     renderStore();
@@ -780,9 +757,9 @@ if (hasFirebase && auth) {
     if (!snapshot.exists()) return;
     const saved = snapshot.data();
     state.siteContent = {
-      text: saved.text || {}, heroes: saved.heroes || HERO_SLIDES,
-      categories: saved.categories || CATEGORY_CARDS, categoryLabels: saved.categoryLabels || CATEGORIES,
-      messages: saved.messages || UI_MESSAGES, currencyLabel: saved.currencyLabel || 'EGP'
+      text: saved.text || {}, heroes: saved.heroes || [],
+      categories: saved.categories || [], categoryLabels: saved.categoryLabels || {},
+      messages: saved.messages || {}, currencyLabel: saved.currencyLabel || 'EGP'
     };
     applyStaticContent();
     renderHeroSlide();
@@ -812,14 +789,6 @@ if (hasFirebase && auth) {
       return;
     }
     if (state.isAdmin) {
-      try {
-        const products = await getDocs(collection(db, 'products'));
-        if (products.empty) {
-          await Promise.all(DEFAULT_PRODUCTS.map((product) => setDoc(doc(db, 'products', product.id), { ...product, published: true })));
-        }
-      } catch (error) {
-        toast(uiText('productsFailed'));
-      }
       stopOrdersListener = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), (snapshot) => {
         state.orders = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
         renderAdmin();
