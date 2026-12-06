@@ -1,12 +1,13 @@
-// إعدادات ربط مشروع Firebase لبراند VELOR لمستحضرات التجميل
+// Firebase configuration - VELOR
 export const firebaseConfig = {
-  apiKey: "AIzaSyDZPP3dUSX6fNMd9eVeDxzG3l3Dc5QvCQ",
-  authDomain: "velor-store-2026-12.firebaseapp.com",
-  projectId: "velor-store-2026-12",
-  storageBucket: "velor-store-2026-12.firebasestorage.app",
-  messagingSenderId: "11475347971",
-  appId: "1:11475347971:web:52be7bb180d6db7770fc36"
+  apiKey: "AIzaSyC1mNMa5DrRUgUiAOv7pAjJxhQ1nYVpq9A",
+  authDomain: "velor-cosmetics.firebaseapp.com",
+  projectId: "velor-cosmetics",
+  storageBucket: "velor-cosmetics.firebasestorage.app",
+  messagingSenderId: "293851382915",
+  appId: "1:293851382915:web:8b79750faf7a34df6807b6",
+  measurementId: "G-V1X7M89C3D"
 };
 
-// رقم واتساب استقبال الطلبات بالصيغة الدولية بدون + أو مسافات (مثال مصر: 2010xxxxxxxx)
+// Store WhatsApp number
 export const defaultWhatsAppNumber = "";
