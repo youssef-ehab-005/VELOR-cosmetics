@@ -481,12 +481,23 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  const contentSubtab = e.target.closest('.content-subtab');
+  if (contentSubtab) {
+    document.querySelectorAll('.content-subtab').forEach((button) => button.classList.toggle('active', button === contentSubtab));
+    document.querySelectorAll('[data-content-panel]').forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.contentPanel !== contentSubtab.dataset.contentSection);
+    });
+    return;
+  }
+
   const sideTab = e.target.closest('.side-tab');
   if (sideTab) {
     document.querySelectorAll('.side-tab').forEach((b) => b.classList.remove('active'));
     sideTab.classList.add('active');
     document.querySelectorAll('.admin-tab').forEach((t) => t.classList.add('hidden'));
     $(`#tab-${sideTab.dataset.tab}`)?.classList.remove('hidden');
+    const subnav = $('#contentSubnav');
+    if (subnav) subnav.classList.toggle('visible', sideTab.dataset.tab === 'content');
     return;
   }
 
