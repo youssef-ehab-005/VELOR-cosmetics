@@ -215,6 +215,13 @@ function renderCategories() {
   if (!categories.some((c) => c.id === state.filter)) state.filter = 'all';
 }
 
+// Show a branded fallback when a stored image URL cannot be loaded.
+document.addEventListener('error',(event)=>{
+  const image=event.target;
+  if(!(image instanceof HTMLImageElement)||!image.closest('.product-visual-stage')) return;
+  image.closest('.product-visual-stage').innerHTML='<div class="product-bottle-mock"><span>✨</span><small>VELOR</small></div>';
+},true);
+
 /* PRODUCT CARD TEMPLATE (MATCHING REFERENCE MOCKUP) */
 function productCard(p) {
   const liked = state.wishlist.includes(p.id);
@@ -657,6 +664,61 @@ document.addEventListener('click', (event) => {
   renderContentEditor();
   renderHeroSlide();
   toast('تم حذف الشريحة من المسودة. اضغط حفظ ونشر المحتوى.');
+});
+
+$('#repairCatalogBtn')?.addEventListener('click', async () => {
+  if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  const button = $('#repairCatalogBtn');
+  const output = $('#catalogAuditResult');
+  if (!confirm('سيتم الاحتفاظ بنسخة واحدة من سجلات VELOR HAIR SERUM المتطابقة، وربطها بقسم «العناية بالشعر»، وحذف النسخ المكررة فقط. لن يتم حذف الطلبات أو إعدادات المتجر. هل تريد المتابعة؟')) return;
+  button.disabled = true;
+  output.hidden = false;
+  output.textContent = 'جارٍ إصلاح كتالوج المنتجات...';
+  try {
+    const [productsSnapshot, contentSnapshot] = await Promise.all([
+      getDocs(collection(db, 'products')), getDoc(doc(db, 'settings', 'siteContent'))
+    ]);
+    const products = productsSnapshot.docs.map((item) => ({...item.data(), id:item.id, _ref:item.ref}));
+    const target = products.filter((p) => String(p.name || '').trim().toLowerCase() === 'velor hair serum');
+    if (!target.length) throw new Error('لم يتم العثور على سجلات VELOR HAIR SERUM؛ لم يتم تغيير أي بيانات.');
+    const signature = (p) => JSON.stringify([
+      String(p.name || '').trim().toLowerCase(), Number(p.price || 0), Number(p.discount || 0),
+      String(p.description || '').trim(), String(p.image || '').trim(), String(p.emoji || '')
+    ]);
+    const groups = new Map();
+    target.forEach((p) => { const k=signature(p); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(p); });
+    if (groups.size !== 1) throw new Error('السجلات ليست متطابقة تمامًا؛ أوقفت الإصلاح لحماية بيانات المنتجات. عدد المجموعات: '+groups.size);
+    const group = [...groups.values()][0].sort((a,b)=>a.id.localeCompare(b.id));
+    const keeper=group[0], duplicates=group.slice(1);
+    const saved=contentSnapshot.exists()?contentSnapshot.data():{};
+    const category={id:'custom_hair_care',title:'العناية بالشعر',sub:'منتجات العناية وتصفيف الشعر',icon:'✨'};
+    const categories=[...(Array.isArray(saved.categories)?saved.categories.filter(c=>c.id!==category.id):[]),category];
+    const labels={...(saved.categoryLabels||{}),[category.id]:category.title};
+    await setDoc(doc(db,'settings','siteContent'),{
+      text:saved.text||{},heroes:saved.heroes||[],categories,categoryLabels:labels,
+      messages:saved.messages||{},currencyLabel:saved.currencyLabel||'EGP',updatedAt:serverTimestamp()
+    });
+    await Promise.all(group.map(p=>updateDoc(p._ref,{category:category.id})));
+    for(let i=0;i<duplicates.length;i+=20) await Promise.all(duplicates.slice(i,i+20).map(p=>deleteDoc(p._ref)));
+    state.siteContent={text:saved.text||{},heroes:saved.heroes||[],categories,categoryLabels:labels,messages:saved.messages||{},currencyLabel:saved.currencyLabel||'EGP'};
+    state.products=state.products.filter(p=>!duplicates.some(d=>d.id===p.id)).map(p=>p.id===keeper.id?{...p,category:category.id}:p);
+    state.filter='all';
+    renderContentEditor(); renderCategories(); renderProductCategoryOptions(); renderStore(); renderAdmin();
+    output.textContent=[
+      'اكتمل إصلاح الكتالوج.',
+      'المنتج المحتفظ به: '+(keeper.name||'VELOR HAIR SERUM'),
+      'معرّف المنتج: '+keeper.id,
+      'النسخ المكررة المحذوفة: '+duplicates.length,
+      'القسم المنشأ: العناية بالشعر ('+category.id+')',
+      'رابط الصورة محفوظ: '+(keeper.image?'نعم':'لا يوجد'),
+      'إذا لم تظهر الصورة، سنحتاج رابطًا مباشرًا صالحًا للصورة.'
+    ].join('\n');
+    toast('تم إصلاح تكرار المنتج وإضافة قسم العناية بالشعر.');
+  } catch(error) {
+    console.error('Catalog repair failed:',error);
+    output.textContent='تعذر إكمال الإصلاح.\n'+(error?.code||'')+'\n'+(error?.message||String(error));
+    toast('تعذر إكمال إصلاح الكتالوج.');
+  } finally { button.disabled=false; }
 });
 
 $('#catalogAuditBtn')?.addEventListener('click', async () => {
