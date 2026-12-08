@@ -659,6 +659,41 @@ document.addEventListener('click', (event) => {
   toast('تم حذف الشريحة من المسودة. اضغط حفظ ونشر المحتوى.');
 });
 
+$('#clearCatalogBtn')?.addEventListener('click', async () => {
+  if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  const firstConfirm = confirm('تحذير: سيتم حذف جميع مستندات المنتجات من مجموعة products، بما فيها المنتجات غير المنشورة، وحذف كل الأقسام من إعدادات الموقع. لا يمكن التراجع عن ذلك. هل تريد المتابعة؟');
+  if (!firstConfirm) return;
+  const secondConfirm = confirm('تأكيد أخير: هل أنت متأكد من حذف كل المنتجات وكل الأقسام نهائيًا من Firebase؟');
+  if (!secondConfirm) return;
+  const button = $('#clearCatalogBtn');
+  button.disabled = true;
+  try {
+    const productsSnapshot = await getDocs(collection(db, 'products'));
+    const productDocs = productsSnapshot.docs;
+    for (let i = 0; i < productDocs.length; i += 400) {
+      await Promise.all(productDocs.slice(i, i + 400).map((item) => deleteDoc(item.ref)));
+    }
+    await setDoc(doc(db, 'settings', 'siteContent'), {
+      categories: [], categoryLabels: {}, updatedAt: serverTimestamp()
+    }, { merge: true });
+    state.products = [];
+    state.siteContent.categories = [];
+    state.siteContent.categoryLabels = {};
+    state.filter = 'all';
+    renderContentEditor();
+    renderCategories();
+    renderProductCategoryOptions();
+    renderStore();
+    renderAdmin();
+    toast('تم حذف جميع المنتجات والأقسام من Firebase بنجاح.');
+  } catch (error) {
+    console.error('Catalog reset failed:', error);
+    toast('تعذر إكمال الحذف. راجع صلاحيات Firebase واتصال الإنترنت.');
+  } finally {
+    button.disabled = false;
+  }
+});
+
 $('#addCategoryBtn')?.addEventListener('click', () => {
   if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
   const title = $('#newCategoryName').value.trim();
