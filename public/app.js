@@ -668,14 +668,27 @@ $('#clearCatalogBtn')?.addEventListener('click', async () => {
   const button = $('#clearCatalogBtn');
   button.disabled = true;
   try {
+    // Read the existing content first, then write a complete document that
+    // satisfies the Firestore validContent() rules (not a partial merge).
+    const contentRef = doc(db, 'settings', 'siteContent');
+    const contentSnapshot = await getDoc(contentRef);
+    const savedContent = contentSnapshot.exists() ? contentSnapshot.data() : {};
+    await setDoc(contentRef, {
+      text: savedContent.text || {},
+      heroes: savedContent.heroes || [],
+      categories: [],
+      categoryLabels: {},
+      messages: savedContent.messages || {},
+      currencyLabel: savedContent.currencyLabel || 'EGP',
+      updatedAt: serverTimestamp()
+    });
+
     const productsSnapshot = await getDocs(collection(db, 'products'));
     const productDocs = productsSnapshot.docs;
-    for (let i = 0; i < productDocs.length; i += 400) {
-      await Promise.all(productDocs.slice(i, i + 400).map((item) => deleteDoc(item.ref)));
+    // Use smaller batches to avoid overwhelming the client/network.
+    for (let i = 0; i < productDocs.length; i += 50) {
+      await Promise.all(productDocs.slice(i, i + 50).map((item) => deleteDoc(item.ref)));
     }
-    await setDoc(doc(db, 'settings', 'siteContent'), {
-      categories: [], categoryLabels: {}, updatedAt: serverTimestamp()
-    }, { merge: true });
     state.products = [];
     state.siteContent.categories = [];
     state.siteContent.categoryLabels = {};
@@ -688,7 +701,8 @@ $('#clearCatalogBtn')?.addEventListener('click', async () => {
     toast('تم حذف جميع المنتجات والأقسام من Firebase بنجاح.');
   } catch (error) {
     console.error('Catalog reset failed:', error);
-    toast('تعذر إكمال الحذف. راجع صلاحيات Firebase واتصال الإنترنت.');
+    const reason = error?.code ? ` (${error.code})` : '';
+    toast(`فشل الحذف${reason}: ${error?.message || 'راجع صلاحيات Firebase واتصال الإنترنت.'}`);
   } finally {
     button.disabled = false;
   }
