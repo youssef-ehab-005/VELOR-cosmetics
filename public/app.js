@@ -679,8 +679,19 @@ $('#repairCatalogBtn')?.addEventListener('click', async () => {
       getDocs(collection(db, 'products')), getDoc(doc(db, 'settings', 'siteContent'))
     ]);
     const products = productsSnapshot.docs.map((item) => ({...item.data(), id:item.id, _ref:item.ref}));
-    const target = products.filter((p) => String(p.name || '').trim().toLowerCase() === 'velor hair serum');
-    if (!target.length) throw new Error('لم يتم العثور على سجلات VELOR HAIR SERUM؛ لم يتم تغيير أي بيانات.');
+    const normalizeProductName = (value) => String(value || '')
+      .normalize('NFKD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+    const target = products.filter((p) => {
+      const possibleNames = [p.name, p.title, p.productName, p.product_name];
+      return possibleNames.some((value) => normalizeProductName(value).includes('velorhairserum'));
+    });
+    if (!target.length) {
+      const availableNames = products.slice(0, 12).map((p) => String(p.name ?? p.title ?? p.productName ?? '(بدون اسم)')).join(' | ');
+      throw new Error('لم يتم العثور على اسم مطابق. أسماء المنتجات التي قرأها Firebase: ' + (availableNames || '(لا توجد مستندات)') + '. لم يتم تغيير أي بيانات.');
+    }
     const signature = (p) => JSON.stringify([
       String(p.name || '').trim().toLowerCase(), Number(p.price || 0), Number(p.discount || 0),
       String(p.description || '').trim(), String(p.image || '').trim(), String(p.emoji || '')
