@@ -659,6 +659,70 @@ document.addEventListener('click', (event) => {
   toast('تم حذف الشريحة من المسودة. اضغط حفظ ونشر المحتوى.');
 });
 
+$('#catalogAuditBtn')?.addEventListener('click', async () => {
+  if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
+  const button = $('#catalogAuditBtn');
+  const output = $('#catalogAuditResult');
+  button.disabled = true;
+  output.hidden = false;
+  output.textContent = 'جارٍ فحص بيانات Firebase...';
+  try {
+    const [productsSnapshot, contentSnapshot] = await Promise.all([
+      getDocs(collection(db, 'products')),
+      getDoc(doc(db, 'settings', 'siteContent'))
+    ]);
+    const products = productsSnapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
+    const content = contentSnapshot.exists() ? contentSnapshot.data() : {};
+    const categories = Array.isArray(content.categories) ? content.categories : [];
+    const keyFor = (p) => JSON.stringify([
+      String(p.name || '').trim().toLowerCase(),
+      String(p.category || '').trim(),
+      Number(p.price || 0),
+      Number(p.discount || 0),
+      String(p.description || '').trim(),
+      String(p.image || '').trim()
+    ]);
+    const groups = new Map();
+    products.forEach((p) => {
+      const key = keyFor(p);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    });
+    const duplicates = [...groups.values()].filter((group) => group.length > 1);
+    const missingImages = products.filter((p) => !String(p.image || '').trim());
+    const categoryIds = new Set(categories.map((c) => c.id));
+    const unknownCategoryProducts = products.filter((p) => p.category && !categoryIds.has(p.category));
+    const lines = [
+      'تقرير فحص VELOR (قراءة فقط)',
+      '--------------------------',
+      'إجمالي مستندات المنتجات: ' + products.length,
+      'المنتجات المنشورة: ' + products.filter((p) => p.published === true).length,
+      'المنتجات بدون صورة: ' + missingImages.length,
+      'الأقسام المحفوظة: ' + categories.length,
+      'منتجات تشير إلى قسم غير موجود: ' + unknownCategoryProducts.length,
+      'مجموعات المنتجات المتطابقة تمامًا: ' + duplicates.length,
+      '',
+      'الأقسام الحالية:',
+      ...(categories.length ? categories.map((c) => '- ' + (c.title || '(بدون اسم)') + ' [' + c.id + ']') : ['(لا توجد أقسام محفوظة في settings/siteContent)']),
+      '',
+      'مجموعات التكرار:',
+      ...(duplicates.length ? duplicates.map((g, i) => (i + 1) + '. ' + g[0].name + ' | ' + g.length + ' نسخ | IDs: ' + g.map((p) => p.id).join(', ')) : ['لا توجد سجلات متطابقة تمامًا']),
+      '',
+      'المنتجات التي ينقصها رابط صورة:',
+      ...(missingImages.length ? missingImages.map((p) => '- ' + p.name + ' [' + p.id + ']') : ['لا يوجد']),
+      '',
+      'المنتجات المرتبطة بأقسام غير موجودة:',
+      ...(unknownCategoryProducts.length ? unknownCategoryProducts.map((p) => '- ' + p.name + ' | category=' + p.category + ' | ID=' + p.id) : ['لا يوجد'])
+    ];
+    output.textContent = lines.join('\n');
+  } catch (error) {
+    console.error('Catalog audit failed:', error);
+    output.textContent = 'تعذر فحص Firebase.\n' + (error?.code || '') + '\n' + (error?.message || String(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+
 $('#clearCatalogBtn')?.addEventListener('click', async () => {
   if (!db || !state.isAdmin) return toast(uiText('adminRequired'));
   const firstConfirm = confirm('تحذير: سيتم حذف جميع مستندات المنتجات من مجموعة products، بما فيها المنتجات غير المنشورة، وحذف كل الأقسام من إعدادات الموقع. لا يمكن التراجع عن ذلك. هل تريد المتابعة؟');
