@@ -668,8 +668,14 @@ $('#clearCatalogBtn')?.addEventListener('click', async () => {
   const button = $('#clearCatalogBtn');
   button.disabled = true;
   try {
-    // Read the existing content first, then write a complete document that
-    // satisfies the Firestore validContent() rules (not a partial merge).
+    const productsSnapshot = await getDocs(collection(db, 'products'));
+    const productDocs = productsSnapshot.docs;
+    // Use smaller batches to avoid overwhelming the client/network.
+    for (let i = 0; i < productDocs.length; i += 50) {
+      await Promise.all(productDocs.slice(i, i + 50).map((item) => deleteDoc(item.ref)));
+    }
+
+    // Write the complete content document required by Firestore validContent().
     const contentRef = doc(db, 'settings', 'siteContent');
     const contentSnapshot = await getDoc(contentRef);
     const savedContent = contentSnapshot.exists() ? contentSnapshot.data() : {};
@@ -682,13 +688,6 @@ $('#clearCatalogBtn')?.addEventListener('click', async () => {
       currencyLabel: savedContent.currencyLabel || 'EGP',
       updatedAt: serverTimestamp()
     });
-
-    const productsSnapshot = await getDocs(collection(db, 'products'));
-    const productDocs = productsSnapshot.docs;
-    // Use smaller batches to avoid overwhelming the client/network.
-    for (let i = 0; i < productDocs.length; i += 50) {
-      await Promise.all(productDocs.slice(i, i + 50).map((item) => deleteDoc(item.ref)));
-    }
     state.products = [];
     state.siteContent.categories = [];
     state.siteContent.categoryLabels = {};
